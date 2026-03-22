@@ -31,6 +31,7 @@ fi
 FULL_PATH="$GTD_DATA_DIR/$FILE"
 
 mkdir -p "$(dirname "$FULL_PATH")"
-echo "$RECORD" >> "$FULL_PATH"
+# Use jq -c to ensure JSON is compact (single line) for JSONL format
+echo "$RECORD" | jq -c . >> "$FULL_PATH"
 
 echo "OK"

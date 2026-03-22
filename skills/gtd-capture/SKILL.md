@@ -3,19 +3,6 @@ name: gtd-capture
 description: |
   **ALWAYS USE THIS SKILL when the user wants to capture any task, idea, to-do, or input into their GTD system.** 
   **ALWAYS USE THIS SKILL** 当用户显然提及某一项需要完成的任务、或者需要在未来进行的某项活动。
-
-  Capture tasks via natural language into the GTD inbox. The AI parses:
-  - Time expressions: "明天下午3点", "下周二", "3天后", "本周五晚上"
-  - Priority markers: "高优先级", "urgent", "重要", "critical"
-  - Task content and context
-
-  Use this skill whenever the user says things like:
-  - "记住我要...", "提醒我...", "记下..."
-  - "我有一个想法...", "需要做这个..."
-  - "捕获这个任务...", "添加到收件箱..."
-  - Or any task-like input, even without explicit capture words
-
-  Shell scripts handle data storage only. AI handles all parsing and logic.
 compatibility: |
   Requires: bash, jq, date command.
   Data stored in: $GTD_DATA_DIR (default: ~/.openclaw/workspace/.gtd)
