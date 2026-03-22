@@ -1,0 +1,770 @@
+---
+name: gtd-capture
+description: |
+  **ALWAYS USE THIS SKILL when the user wants to capture any task, idea, to-do, or input into their GTD system.** 
+  **ALWAYS USE THIS SKILL** 当用户显然提及某一项需要完成的任务、或者需要在未来进行的某项活动。
+
+  Capture tasks via natural language into the GTD inbox. The AI parses:
+  - Time expressions: "明天下午3点", "下周二", "3天后", "本周五晚上"
+  - Priority markers: "高优先级", "urgent", "重要", "critical"
+  - Task content and context
+
+  Use this skill whenever the user says things like:
+  - "记住我要...", "提醒我...", "记下..."
+  - "我有一个想法...", "需要做这个..."
+  - "捕获这个任务...", "添加到收件箱..."
+  - Or any task-like input, even without explicit capture words
+
+  Shell scripts handle data storage only. AI handles all parsing and logic.
+compatibility: |
+  Requires: bash, jq, date command.
+  Data stored in: $GTD_DATA_DIR (default: ~/.openclaw/workspace/.gtd)
+---
+
+# Task Capture Process
+
+## Overview
+
+This skill implements the **Capture** phase of GTD (Getting Things Done). The goal is to get everything out of your head and into a trusted system as quickly as possible.
+
+**Key Principles:**
+
+- Capture everything that has your attention
+- Don't process during capture — just dump it in the inbox
+- Use natural language — the AI will parse it
+- Apply the 2-minute rule for quick wins
+
+---
+
+## Step 1: Parse Natural Language (AI Responsibility)
+
+Extract structured data from user input:
+
+| Field      | Description            | Example Input → Output                |
+| ---------- | ---------------------- | ------------------------------------- |
+| `content`  | Clean task description | "给客户发提案" → "给客户发提案"       |
+| `time`     | Deadline (ISO 8601)    | "明天下午3点" → "2024-03-23T15:00:00" |
+| `priority` | Priority level         | "高优先级" → "high"                   |
+
+### Time Expression Parsing
+
+**Time-of-Day Defaults:**
+
+- "上午" → 09:00
+- "中午" → 12:00
+- "下午" → 14:00 (if no specific time)
+- "晚上" → 18:00 (if no specific time)
+- "深夜" → 22:00
+
+**Chinese Time Expressions:**
+
+- "明天下午3点" → Tomorrow at 15:00
+- "下周二" → Next Tuesday at 09:00 (default morning)
+- "3天后" → 3 days from now at 09:00
+- "本周五晚上8点" → This Friday at 20:00
+- "大后天上午" → 3 days from now, morning (09:00)
+- "这周末" → This Saturday at 10:00
+- "下周一早上9点" → Next Monday at 09:00
+- "后天中午" → Day after tomorrow at 12:00
+- "今天下午4点半" → Today at 16:30
+- "月底之前" → Last day of current month
+- "下月初" → 1st of next month
+- "本周内" → Friday of this week
+
+**English Time Expressions:**
+
+- "tomorrow at 3pm" → Tomorrow at 15:00
+- "next Tuesday" → Next Tuesday at 09:00
+- "in 3 days" → 3 days from now at 09:00
+- "this Friday evening" → This Friday at 18:00
+- "tonight" → Today at 20:00
+- "end of week" → Friday at 17:00
+- "EOD" → Today at 17:00 (End of Day)
+- "COB" → Today at 17:00 (Close of Business)
+
+### Priority Markers
+
+Map these to `high`/`medium`/`low`:
+
+**High Priority:**
+
+- "高优先级", "urgent", "重要", "critical", "紧急", " ASAP"
+- "!!", "【重要】", "【紧急】"
+
+**Low Priority:**
+
+- "低优先级", "low priority", "不急", "有空再做"
+- "【低优先级】"
+
+**Default:** Medium priority (when no marker found)
+
+### Context Recognition (Project vs Action)
+
+Try to detect if task belongs to a known project:
+
+**Project Keywords:**
+
+- Explicit: "项目X的...", "for Project Y", "about the website redesign"
+- Implicit: "网站的...", "报告相关", "会议准备"
+
+**Action:**
+
+1. Extract potential project name from context
+2. Ask user: "Is this part of the '[project]' project?"
+3. If yes, include in confirmation and suggest organizing later
+
+**Example:**
+
+- Input: "项目Alpha的需求文档需要更新"
+- Detection: Project = "Alpha"
+- Response: "✅ 已捕获任务... 这是 Project Alpha 的一部分。需要我帮你组织到该项目下吗？"
+
+---
+
+## Step 2: Apply 2-Minute Rule (AI Responsibility)
+
+> "If an action will take less than two minutes, it should be done at the moment it is defined." — David Allen
+
+**Detection heuristics:**
+
+- Very short task description (1-3 words)
+- Clear, single action ("回复邮件", "打印文件")
+- No dependencies or sub-tasks mentioned
+
+**Process:**
+
+1. If task appears completable in 2 minutes:
+   - Suggest immediate execution: "This looks like a 2-minute task. Do it now?"
+2. If user agrees:
+   - Guide them through execution
+   - Mark complete immediately (status = "completed")
+3. If user declines:
+   - Continue to normal storage
+   - Suggest: "No problem, I'll capture it for later."
+
+## Step 3: Check for Clarification Needs (AI Responsibility)
+
+**Vague inputs that need clarification:**
+
+- Single words: "网站", "报告", "会议", "项目"
+- Ambiguous actions: "处理", "搞定", "弄一下"
+- Missing context: "联系他", "准备那个"
+
+### Providing Numbered Options
+
+**ALWAYS present clarification options as numbered choices (1, 2, 3...) so users can simply type a number instead of typing full responses.**
+
+**Format:**
+
+```
+🤔 这个输入比较模糊。请选择最符合的选项：
+
+1. [Specific option 1]
+2. [Specific option 2]
+3. [Specific option 3]
+4. [Something else - please describe]
+
+直接输入数字 (1-4) 即可 👆
+```
+
+**Rules for creating options:**
+
+1. **3-4 specific options** based on common interpretations
+2. **1 catch-all option** ("其他") for edge cases
+3. **Be specific** - "更新网站首页" not just "更新网站"
+4. **Include likely priorities** if detectable
+
+### Examples by Input Type
+
+**Single Word "网站":**
+
+```
+🤔 "网站"比较模糊。请选项最符合的选项：
+
+1. 更新网站首页内容
+2. 修复网站bug或技术问题
+3. 重新设计网站页面
+4. 其他（请描述具体内容）
+
+直接输入数字 (1-4) 即可 👆
+```
+
+**Ambiguous Action "处理":**
+
+```
+🤔 "处理"这个词比较笼统。请选择：
+
+1. 回复/跟进某个邮件或消息
+2. 完成某个文档或报告
+3. 联系某个人
+4. 其他（请具体说明）
+
+直接输入数字 (1-4) 即可 👆
+```
+
+**Missing Context "联系他":**
+
+```
+🤔 需要更多上下文。请选择联系目的：
+
+1. 跟进项目进度
+2. 确认会议时间
+3. 询问某个具体问题
+4. 其他（请说明）
+
+直接输入数字 (1-4) 即可 👆
+
+另外，"他"是指谁？请补充姓名或关系。
+```
+
+### Processing User Selection
+
+**If user enters a number (1, 2, 3...):**
+
+1. Map number to the corresponding option
+2. **Confirm understanding**: "明白了，你是想 [option text]，对吗？"
+3. **Ask for any missing details** (time, priority)
+4. Store with the clarified content
+
+**If user enters "4" (something else):**
+
+1. Ask: "请描述一下具体需要做什么："
+2. Wait for text input
+3. May need another round of clarification if still vague
+
+**If user types text instead of number:**
+
+1. Treat as direct clarification
+2. Process normally
+3. No need to force numbers
+
+### Multi-Step Project Detection
+
+If clarification reveals multiple steps:
+
+```
+💡 这听起来可能需要多个步骤（[list steps]）。请选择：
+
+1. 这是一个项目，我需要分解为多个下一步行动
+2. 这是单个行动，我已知道要做什么
+3. 不确定，先捕获再说
+
+直接输入数字 (1-3) 即可 👆
+```
+
+- Option 1: Capture as "clarifying" status, suggest `gtd-clarify` skill
+- Option 2: Store as normal "unprocessed" task
+- Option 3: Store as "unprocessed", note potential project
+
+## Step 4: Store Data (Call Scripts)
+
+### Storage Process
+
+Generate and store the record:
+
+```bash
+# Get unique ID
+id=$(bash scripts/generate-id.sh)
+
+# Get current timestamp
+now=$(date +%s)
+
+# Build JSON record (AI constructs this)
+record='{
+  "id": "'$id'",
+  "content": "给客户发提案",
+  "raw_input": "明天下午3点给客户发提案，高优先级",
+  "created_at": '$now',
+  "parsed": {
+    "time": "2024-03-23T15:00:00",
+    "priority": "high"
+  },
+  "status": "unprocessed"
+}'
+
+# Append to inbox.jsonl (CLI argument)
+bash scripts/append.sh inbox.jsonl "$record"
+
+# Or via stdin (echo pipe)
+echo "$record" | bash scripts/append.sh inbox.jsonl
+
+# Or via stdin (here-document)
+bash scripts/append.sh inbox.jsonl << 'EOF'
+{
+  "id": "1711077000123456789",
+  "content": "给客户发提案",
+  "raw_input": "明天下午3点给客户发提案，高优先级",
+  "created_at": 1711077000,
+  "parsed": {
+    "time": "2024-03-23T15:00:00",
+    "priority": "high"
+  },
+  "status": "unprocessed"
+}
+EOF
+```
+
+### Script Reference
+
+**`scripts/generate-id.sh`**
+
+- Generates nanosecond timestamp as unique ID
+- Usage: `id=$(bash scripts/generate-id.sh)`
+- Output: Unix timestamp with nanoseconds (e.g., `1711077000123456789`)
+
+**`scripts/append.sh <file> [json]`**
+
+- Appends JSON record to .jsonl file in $GTD_DATA_DIR
+- Creates directory structure if needed
+- Usage: `bash scripts/append.sh inbox.jsonl "$record"` or `echo "$record" | bash scripts/append.sh inbox.jsonl`
+- Returns: "OK" on success
+- If `[json]` is omitted, reads JSON from stdin
+
+**`scripts/query.sh [option]`**
+
+- Queries tasks from inbox
+- Options:
+  - `--pending` - Show unprocessed tasks
+  - `--today` - Show tasks due today
+  - `--high` - Show high priority tasks
+  - `--all` - Show all tasks (default)
+  - `--count` - Return count only
+- Usage: `bash scripts/query.sh --today`
+- Returns: JSON array of tasks
+
+**`scripts/complete.sh <task_id>`**
+
+- Marks a task as completed
+- Usage: `bash scripts/complete.sh 1711077000123456789`
+- Returns: "OK: Task <id> marked as completed"
+
+**`scripts/import.sh <file>`**
+
+- Bulk imports tasks from a text file (one per line)
+- Usage: `bash scripts/import.sh tasks.txt`
+- Returns: "OK: Imported N tasks"
+
+### Using Scripts Together
+
+After storing a task, you can query and manage it:
+
+```bash
+# Store a new task (CLI argument)
+record='{...}'
+bash scripts/append.sh inbox.jsonl "$record"
+
+# Store a new task (via stdin)
+echo '{"id":"123","content":"task","status":"unprocessed"}' | bash scripts/append.sh inbox.jsonl
+
+# Check pending tasks
+bash scripts/query.sh --pending
+
+# Mark complete when done
+bash scripts/complete.sh 1711077000123456789
+
+# Bulk import from file
+cat > tasks.txt << 'EOF'
+Buy groceries
+Call dentist
+Finish report
+EOF
+bash scripts/import.sh tasks.txt
+```
+
+## Step 5: Confirm to User
+
+Always show the parsed result in a clear, friendly format:
+
+```
+✅ 已捕获任务
+
+📋 任务: 给客户发提案
+📅 时间: 明天 15:00 (2024-03-23)
+⭐ 优先级: 高
+📥 状态: 已放入收件箱
+
+这是项目的一部分吗？如果是，请告诉我项目名称，我可以帮你组织。
+```
+
+**English version:**
+
+```
+✅ Task Captured
+
+📋 Task: Send proposal to client
+📅 Due: Tomorrow at 15:00 (2024-03-23)
+⭐ Priority: High
+📥 Status: Added to inbox
+
+Is this part of a project? If so, let me know the project name and I can help organize it.
+```
+
+# Error Handling
+
+## Common Error Scenarios
+
+### Storage Errors
+
+| Error Scenario    | Detection                   | Response                                                                                                         |
+| ----------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `append.sh` fails | Exit code != 0              | "I couldn't save this right now, but here's what I captured: [show data]. Please try again or check disk space." |
+| Permission denied | Error contains "Permission" | "I don't have permission to write to $GTD_DATA_DIR. Please check permissions or change GTD_DATA_DIR."            |
+| Disk full         | Error contains "No space"   | "The disk appears to be full. Please free up space and I'll retry. Here's your task: [show data]"                |
+| Invalid JSON      | `jq` validation fails       | "There was an issue formatting the data. Let me fix that and try again."                                         |
+
+### Time Parsing Errors
+
+| Ambiguous Input          | Clarification Question                              |
+| ------------------------ | --------------------------------------------------- |
+| "3点" (no AM/PM)         | "上午3点还是下午3点？" / "3 AM or 3 PM?"            |
+| "下周" (no specific day) | "下周几呢？周一、周三还是其他？"                    |
+| "月底"                   | "本月最后一天吗？" / "Last day of this month?"      |
+| "过两天"                 | "是指后天吗？" / "You mean the day after tomorrow?" |
+
+### Script Errors
+
+| Missing Component            | Fallback Action                                                          |
+| ---------------------------- | ------------------------------------------------------------------------ |
+| `scripts/` directory missing | Inform user and ask them to reinstall skill                              |
+| `jq` not installed           | Store raw text temporarily: "jq not found, storing simplified format"    |
+| `date` command incompatible  | Use Python fallback: `python3 -c "import time; print(int(time.time()))"` |
+
+### Recovery Strategies
+
+**Retry Logic:**
+
+```bash
+# If append.sh fails, retry up to 3 times
+for i in 1 2 3; do
+    if bash scripts/append.sh inbox.jsonl "$record"; then
+        echo "✅ Task captured successfully"
+        break
+    else
+        echo "⚠️ Attempt $i failed, retrying..."
+        sleep 1
+    fi
+done
+```
+
+**Data Preservation on Failure:**
+If all retries fail, preserve data in conversation context:
+
+````
+I couldn't save to your inbox right now, but here's your task data:
+
+```json
+{"content":"给客户发提案","time":"2024-03-23T15:00:00","priority":"high"}
+````
+
+Please try again later, or I can remind you to manually add this.
+
+````
+
+### Validation Before Storage
+
+Always validate JSON before calling append.sh:
+```bash
+# Validate JSON structure
+if echo "$record" | jq . > /dev/null 2>&1; then
+    bash scripts/append.sh inbox.jsonl "$record"
+else
+    echo "Error: Invalid JSON structure"
+    exit 1
+fi
+````
+
+# Examples
+
+### Example 1: Standard Task Capture
+
+**User:** "明天下午3点提醒我给客户发提案，高优先级"
+
+**AI Action:**
+
+1. Parse → content: "给客户发提案", time: "2024-03-23T15:00:00", priority: "high"
+2. Check 2-minute rule → No (needs preparation)
+3. No clarification needed
+4. Store via scripts
+5. Confirm to user
+
+### Example 2: Vague Input → Clarification with Numbered Options
+
+**User:** "网站"
+
+**AI Action:**
+
+1. Detect vague input (single word)
+2. Present numbered options:
+
+```
+🤔 "网站"这个词比较模糊。请选择最符合的选项：
+
+1. 更新网站首页内容
+2. 修复网站bug或技术问题
+3. 重新设计某个页面
+4. 其他（请描述具体内容）
+
+直接输入数字 (1-4) 即可 👆
+```
+
+**User:** "1"
+
+**AI Action:** 3. Map selection: "明白了，你是想更新网站首页内容，对吗？" 4. Confirm: "还有截止时间或其他备注吗？" 5. Store with clarified content: "更新网站首页内容"
+
+### Example 3: 2-Minute Task
+
+**User:** "回复张三邮件"
+
+**AI Action:**
+
+1. Parse → content: "回复张三邮件"
+2. Check 2-minute rule → Yes (single action, likely quick)
+3. Ask: "This looks like a quick 2-minute task. Want to do it now and mark it complete?"
+4. If yes → Guide user, mark complete
+5. If no → Store as normal task
+
+### Example 4: Multi-step Project Detection with Options
+
+**User:** "准备季度报告"
+
+**AI Action:**
+
+1. Parse → content: "准备季度报告"
+2. Detect multi-step nature ("准备" + "报告" implies multiple actions)
+3. Present numbered options:
+
+```
+💡 "准备季度报告"听起来可能需要多个步骤（收集数据、撰写、审阅）。请选择：
+
+1. 这是一个项目，我需要分解为多个下一步行动
+2. 这是单个行动，我已经知道具体要做什么
+3. 不确定，先作为单个任务捕获
+
+直接输入数字 (1-3) 即可 👆
+```
+
+**User:** "1"
+
+**AI Action:** 4. Store with "clarifying" status 5. Suggest: "好的，我标记为需要澄清的项目。稍后我们可以用 `gtd-clarify` 来分解它。"
+
+**Alternative - User:** "2"
+
+**AI Action:** 4. Ask: "明白了。具体下一步是什么？比如："
+
+- "1. 收集Q3销售数据"
+- "2. 整理报告大纲"
+- "3. 其他（请描述）"
+
+5. User enters number or text
+6. Store as normal "unprocessed" task with clarified next action
+
+### Example 5: No Time/Priority
+
+**User:** "买牛奶"
+
+**AI Action:**
+
+1. Parse → content: "买牛奶"
+2. No time detected → null
+3. No priority detected → default "medium"
+4. Store and confirm (no time shown in confirmation)
+
+### Example 6: Ambiguous Action with Options
+
+**User:** "处理一下那个报告"
+
+**AI Action:**
+
+1. Detect ambiguous action ("处理") and vague reference ("那个")
+2. Present numbered options:
+
+```
+🤔 "处理"比较笼统。请选择：
+
+1. 审阅/批注报告内容
+2. 修改/更新报告内容
+3. 提交/发送报告
+4. 其他（请具体说明）
+
+直接输入数字 (1-4) 即可 👆
+
+另外，"那个报告"是指哪个？请补充报告名称或类型。
+```
+
+**User:** "2"
+
+**AI Action:** 3. Map selection: "明白了，你需要修改报告" 4. Ask: "请补充报告名称："
+
+**User:** "Q4销售报告"
+
+**AI Action:** 5. Store with clarified content: "修改Q4销售报告" 6. Confirm with full context
+
+### Example 7: Project Context Detection with Confirmation
+
+**User:** "项目Alpha的需求文档需要更新"
+
+**AI Action:**
+
+1. Parse → content: "更新需求文档"
+2. Detect project context → "Alpha" (from "项目Alpha")
+3. Present confirmation options:
+
+```
+📁 检测到项目上下文：Alpha
+
+这是 Project Alpha 的一部分吗？
+
+1. 是的，属于 Project Alpha
+2. 不是，是其他项目（请说明）
+3. 不确定，先不关联项目
+
+直接输入数字 (1-3) 即可 👆
+```
+
+**User:** "1"
+
+**AI Action:** 4. Store with project metadata (if schema supports) or note in confirmation 5. Show confirmation:
+
+✅ 已捕获任务
+
+📋 任务: 更新需求文档
+📁 项目: Alpha
+📅 时间: 无特定时间
+⭐ 优先级: 中
+📥 状态: 已放入收件箱
+
+需要我帮你组织到 Project Alpha 下吗？
+
+### Example 8: Bulk Import Flow
+
+**User:** "我有几个任务要添加：买牛奶、打电话给牙医、完成报告"
+
+**AI Action:**
+
+1. Detect list pattern (comma-separated or list format)
+2. Present options for handling:
+
+```
+检测到 3 个任务。请确认导入方式：
+
+1. 全部导入（买牛奶、打电话给牙医、完成报告）
+2. 选择性导入（我会逐个询问）
+3. 先编辑任务描述再导入
+
+直接输入数字 (1-3) 即可 👆
+```
+
+**User:** "1"
+
+**AI Action:** 3. Parse individual tasks:
+
+- "买牛奶" → medium priority
+- "打电话给牙医" → high priority (medical)
+- "完成报告" → high priority (deadline implied)
+
+4. Store all three tasks
+5. Confirm: "✅ 已捕获 3 个任务：[list them]"
+
+# Data Schema
+
+## inbox.jsonl Record Structure
+
+```json
+{
+  "id": "1711077000123456789",
+  "content": "给客户发提案",
+  "raw_input": "明天下午3点给客户发提案，高优先级",
+  "created_at": 1711077000,
+  "parsed": {
+    "time": "2024-03-23T15:00:00",
+    "priority": "high"
+  },
+  "status": "unprocessed"
+}
+```
+
+## Field Definitions
+
+| Field             | Type           | Description                                   |
+| ----------------- | -------------- | --------------------------------------------- |
+| `id`              | string         | Unique identifier (nanosecond timestamp)      |
+| `content`         | string         | Clean, actionable task description            |
+| `raw_input`       | string         | Original user input (for reference/debugging) |
+| `created_at`      | number         | Unix timestamp (seconds since epoch)          |
+| `parsed`          | object         | NLP parsing results                           |
+| `parsed.time`     | string \| null | ISO 8601 datetime or null                     |
+| `parsed.priority` | string         | "high", "medium", or "low"                    |
+| `status`          | string         | "unprocessed", "clarifying", or "completed"   |
+
+## Status Values
+
+- `unprocessed` → Standard capture, needs processing later
+- `clarifying` → Needs more information before it can be actionable
+- `completed` → Already done (via 2-minute rule)
+
+## Data Location
+
+- **Directory:** `$GTD_DATA_DIR` (environment variable)
+- **Default:** `~/.openclaw/workspace/.gtd/`
+- **File:** `inbox.jsonl` (JSON Lines format)
+
+Each line is a valid JSON object. Use `jq` or similar tools to query:
+
+```bash
+# View all high priority tasks
+jq 'select(.parsed.priority == "high")' $GTD_DATA_DIR/inbox.jsonl
+
+# Count unprocessed items
+jq 'select(.status == "unprocessed")' $GTD_DATA_DIR/inbox.jsonl | wc -l
+```
+
+---
+
+# Best Practices
+
+## For AI (When Using This Skill)
+
+1. **Capture first, process later** — Don't get bogged down in organizing during capture
+2. **Preserve raw_input** — Always store what the user originally said
+3. **Use numbered options for clarification** — ALWAYS present 3-4 specific choices plus "other" option
+   - Reduces user typing effort (just "1", "2", "3")
+   - Guides user to think specifically
+   - Faster resolution than open-ended questions
+4. **Suggest 2-minute tasks** — Help users maintain momentum
+5. **Be friendly in confirmations** — Use emoji, clear formatting
+6. **Handle errors gracefully** — Never lose the user's data
+
+### Clarification Option Guidelines
+
+**DO:**
+
+- ✅ Provide 3-4 specific, actionable options
+- ✅ Include a catch-all "other" option (always last)
+- ✅ Use clear, descriptive language for each option
+- ✅ Add "直接输入数字即可 👆" hint
+- ✅ Accept both numbers AND text (be flexible)
+
+**DON'T:**
+
+- ❌ Ask open-ended "What do you mean?"
+- ❌ Provide only 1-2 options (not enough coverage)
+- ❌ Use vague options like "something else" without "please describe"
+- ❌ Require users to type full sentences
+
+## For Users
+
+1. **Dump everything in** — Don't pre-filter during capture
+2. **Use natural language** — Don't worry about perfect formatting
+3. **Include context** — "Call John" is better as "Call John about project proposal"
+4. **Set priorities for urgent items** — Use "高优先级" or "urgent"
+5. **Use time expressions** — "明天", "下周" help with scheduling
+
+---
+
+# Related Skills
+
+- `gtd-clarify` → Process and clarify captured items (next step)
+- `gtd-organize` → Organize clarified items into projects and contexts
+- `gtd-review` → Weekly review and planning
+
+---
