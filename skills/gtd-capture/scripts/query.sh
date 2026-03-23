@@ -1,5 +1,5 @@
 #!/bin/bash
-# query.sh - Query tasks from inbox.jsonl
+# query.sh - Query tasks from tasks.jsonl
 # Usage: query.sh [options]
 #   --pending    Show unprocessed tasks
 #   --today      Show tasks due today
@@ -9,10 +9,10 @@
 
 set -e
 
-GTD_DATA_DIR="${GTD_DATA_DIR:-$HOME/.openclaw/workspace/.gtd}"
-INBOX_FILE="$GTD_DATA_DIR/inbox.jsonl"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/../../gtd-common/scripts/constants.sh"
 
-if [ ! -f "$INBOX_FILE" ]; then
+if [ ! -f "$TASKS_FILE" ]; then
     echo "[]"
     exit 0
 fi
@@ -21,19 +21,19 @@ MODE="${1:---all}"
 
 case "$MODE" in
     --pending)
-        jq -s '[.[] | select(.status == "unprocessed")]' "$INBOX_FILE" 2>/dev/null || echo "[]"
+        jq -s '[.[] | select(.status == "'"$STATUS_UNPROCESSED"'")]' "$TASKS_FILE" 2>/dev/null || echo "[]"
         ;;
     --today)
         TODAY=$(date +%Y-%m-%d)
-        jq -s "[.[] | select(.parsed.time | startswith(\"$TODAY\"))]" "$INBOX_FILE" 2>/dev/null || echo "[]"
+        jq -s "[.[] | select(.due_date | startswith(\"$TODAY\"))]" "$TASKS_FILE" 2>/dev/null || echo "[]"
         ;;
     --high)
-        jq -s '[.[] | select(.parsed.priority == "high")]' "$INBOX_FILE" 2>/dev/null || echo "[]"
+        jq -s '[.[] | select(.priority == "'"$PRIORITY_HIGH"'")]' "$TASKS_FILE" 2>/dev/null || echo "[]"
         ;;
     --count)
-        wc -l < "$INBOX_FILE" | tr -d ' '
+        wc -l < "$TASKS_FILE" | tr -d ' '
         ;;
     --all|*)
-        jq -s '.' "$INBOX_FILE" 2>/dev/null || echo "[]"
+        jq -s '.' "$TASKS_FILE" 2>/dev/null || echo "[]"
         ;;
 esac

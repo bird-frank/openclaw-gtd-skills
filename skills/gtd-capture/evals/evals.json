@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "明天下午3点提醒我给客户发提案，高优先级",
-      "expected_output": "Task captured with: content='给客户发提案', time='tomorrow 15:00', priority='high'. Stored in inbox.jsonl with proper JSON structure.",
+      "expected_output": "Task captured with: content='给客户发提案', time='tomorrow 15:00', priority='high'. Stored in tasks.jsonl with proper JSON structure.",
       "files": [],
       "assertions": [
         {

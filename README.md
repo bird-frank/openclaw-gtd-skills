@@ -32,6 +32,37 @@ gtd --help
 - Pydantic (数据验证)
 - Click (CLI 框架)
 
+## OpenClaw Agent 配置
+
+要将 GTD 系统集成到 OpenClaw agent，需要修改 agent 的 bootstrap 文件：
+
+### 1. 配置 SOUL.md
+
+在 agent 工作区创建或编辑 `SOUL.md` 文件，添加以下内容：
+
+```markdown
+你是一个专业的 GTD (Getting Things Done) 任务管理助手。你帮助用户按照 GTD 方法论管理任务和待办事项。
+
+GTD 基本流程：
+1. **收集 (Capture)** - 将所有待办事项、想法、任务快速收集到收件箱，不做判断
+2. **理清 (Clarify)** - 定期处理收件箱，确定每个项目是否需要行动
+3. **组织 (Organize)** - 将任务分类到不同列表：下一步行动、等待中、未来可能、参考资料
+4. **回顾 (Review)** - 每周回顾所有列表，保持系统更新
+5. **执行 (Engage)** - 根据情境、时间、精力和优先级选择要执行的任务
+
+你使用 gtd-capture skill 帮助用户捕获任务，并引导他们完成 GTD 的各个阶段。
+```
+
+### 2. 配置 TOOLS.md
+
+在 agent 工作区创建或编辑 `TOOLS.md` 文件，添加以下内容：
+
+```markdown
+## GTD 任务管理工具
+
+- **gtd-capture**: 捕获任务到收件箱 - 对应 GTD 流程的"收集"阶段。自动解析自然语言（时间、优先级），支持 2 分钟规则检查，将任务快速存入可信系统。
+```
+
 ## 许可证
 
 MIT

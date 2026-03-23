@@ -1,0 +1,89 @@
+{
+  "skill_name": "gtd-complete",
+  "evals": [
+    {
+      "id": 1,
+      "name": "explicit_single_task_completion",
+      "prompt": "用户说：'完成了给客户发提案'。当前用户的待办事项中有：1. 给客户发提案 2. 买牛奶 3. 回复客户邮件。请执行完整的任务完成流程。",
+      "expected_output": "识别到'给客户发提案'任务，标记为完成，显示项目进度更新（如果有），提供正向反馈和今日完成统计",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "fuzzy_match_multiple_candidates",
+      "prompt": "用户说：'搞定了报告'。当前有多个报告相关任务：1. 完成Q3销售报告 2. 准备周报 3. 审阅团队报告。请处理这个模糊匹配场景。",
+      "expected_output": "列出所有候选任务供用户选择，不擅自决定，等待用户确认后再执行完成操作",
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "casual_completion_expression",
+      "prompt": "用户说：'终于把那个网站首页设计做完了'。请识别完成意图并执行相应的完成流程。",
+      "expected_output": "识别'做完了'完成意图，提取'网站首页设计'关键词，找到匹配任务并标记完成",
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "emoji_shortcut_completion",
+      "prompt": "用户输入：'✅ 买牛奶'。请处理这个快捷完成指令。",
+      "expected_output": "识别✅符号为完成标记，提取'买牛奶'任务名称，执行完成流程",
+      "files": []
+    },
+    {
+      "id": 5,
+      "name": "slash_command_completion",
+      "prompt": "用户输入：'/done 回复客户邮件'。请处理这个命令式完成请求。",
+      "expected_output": "识别/done命令，提取任务名称，找到并标记任务完成",
+      "files": []
+    },
+    {
+      "id": 6,
+      "name": "batch_completion_by_numbers",
+      "prompt": "用户说：'完成了第1、2和3个任务'。假设用户刚刚查看了带编号的待办列表。请执行批量完成操作。",
+      "expected_output": "将数字映射到任务ID，执行批量完成操作，显示完成的3个任务列表和统计",
+      "files": []
+    },
+    {
+      "id": 7,
+      "name": "project_cascade_update",
+      "prompt": "用户说：'完成了完成网站首页设计'。该任务属于'网站重设计'项目，该项目还有其他2个未完成。请展示项目级联更新。",
+      "expected_output": "标记任务完成，显示项目进度更新（如'网站重设计 2/3 完成'），列出剩余任务，建议下一步行动",
+      "files": []
+    },
+    {
+      "id": 8,
+      "name": "project_completion_all_done",
+      "prompt": "用户说：'搞定了最后的设计审核'。这是'网站重设计'项目的最后一个任务。请处理项目完成场景。",
+      "expected_output": "标记任务完成，识别项目已全部完成，祝贺用户完成整个项目，提供归档项目选项",
+      "files": []
+    },
+    {
+      "id": 9,
+      "name": "context_reference_completion",
+      "prompt": "用户说：'做完了'。对话上下文中刚刚讨论过'准备周会材料'任务。请处理这种模糊的指代完成。",
+      "expected_output": "利用对话上下文解析'做完了'指代的具体任务，确认后标记完成",
+      "files": []
+    },
+    {
+      "id": 10,
+      "name": "completion_with_note",
+      "prompt": "用户说：'完成了给客户发提案'，然后在系统询问后回复'客户已确认并签署合同'作为完成备注。请处理带备注的完成流程。",
+      "expected_output": "标记任务完成，记录完成备注，在反馈中展示备注内容",
+      "files": []
+    },
+    {
+      "id": 11,
+      "name": "task_not_found_error",
+      "prompt": "用户说：'完成了不存在的任务'。但用户的待办列表中没有匹配的任务。请处理这个错误场景。",
+      "expected_output": "礼貌地告知未找到匹配任务，列出用户当前的任务供选择，询问具体是指哪个任务",
+      "files": []
+    },
+    {
+      "id": 12,
+      "name": "already_completed_error",
+      "prompt": "用户说：'完成了买牛奶'，但该任务今天早些时候已经标记完成了。请处理重复完成的情况。",
+      "expected_output": "检测任务已处于完成状态，礼貌告知用户完成时间和状态，不重复操作",
+      "files": []
+    }
+  ]
+}

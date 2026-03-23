@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "GTD Task Schema",
+  "description": "Schema for GTD task records in tasks.jsonl",
+  "type": "object",
+  "required": ["id", "content", "raw_input", "created_at", "updated_at", "status"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier (nanosecond timestamp)",
+      "pattern": "^[0-9]{16,20}$"
+    },
+    "content": {
+      "type": "string",
+      "description": "Clean, actionable task description",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "raw_input": {
+      "type": "string",
+      "description": "Original user input for reference/debugging",
+      "minLength": 1
+    },
+    "created_at": {
+      "type": "integer",
+      "description": "Unix timestamp when task was created (seconds since epoch)",
+      "minimum": 1609459200,
+      "maximum": 4102444800
+    },
+    "updated_at": {
+      "type": "integer",
+      "description": "Unix timestamp of last modification (seconds since epoch)",
+      "minimum": 1609459200,
+      "maximum": 4102444800
+    },
+    "status": {
+      "type": "string",
+      "description": "Current lifecycle status of the task",
+      "enum": ["unprocessed", "clarifying", "active", "waiting", "someday", "completed"]
+    },
+    "project_id": {
+      "type": ["string", "null"],
+      "description": "Reference to project (normalized format: proj_*)",
+      "pattern": "^(proj_[a-z0-9_]+)?$"
+    },
+    "context": {
+      "type": ["string", "null"],
+      "description": "GTD context tag (@office, @home, @computer, @phone, @errands, etc.)",
+      "pattern": "^@[a-z_]+$"
+    },
+    "priority": {
+      "type": "string",
+      "description": "Task priority level",
+      "enum": ["high", "medium", "low"],
+      "default": "medium"
+    },
+    "due_date": {
+      "type": ["string", "null"],
+      "description": "ISO 8601 datetime for deadline",
+      "format": "date-time"
+    },
+    "completed_at": {
+      "type": ["integer", "null"],
+      "description": "Unix timestamp when task was completed (seconds since epoch)",
+      "minimum": 1609459200,
+      "maximum": 4102444800
+    },
+    "completion_note": {
+      "type": ["string", "null"],
+      "description": "Optional note about completion (outcome, time spent, etc.)",
+      "maxLength": 1000
+    }
+  },
+  "additionalProperties": false
+}

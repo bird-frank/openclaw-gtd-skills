@@ -124,7 +124,7 @@ Try to detect if task belongs to a known project:
    - Suggest immediate execution: "This looks like a 2-minute task. Do it now?"
 2. If user agrees:
    - Guide them through execution
-   - Mark complete immediately (status = "completed")
+   - Mark complete immediately by setting `status = "completed"` and `completed_at = current_timestamp` directly in the task record
 3. If user declines:
    - Continue to normal storage
    - Suggest: "No problem, I'll capture it for later."
@@ -256,37 +256,49 @@ id=$(bash scripts/generate-id.sh)
 # Get current timestamp
 now=$(date +%s)
 
-# Build JSON record (AI constructs this)
+# Build JSON record (AI constructs this) - FLAT STRUCTURE
 record='{
   "id": "'$id'",
   "content": "给客户发提案",
   "raw_input": "明天下午3点给客户发提案，高优先级",
   "created_at": '$now',
-  "parsed": {
-    "time": "2024-03-23T15:00:00",
-    "priority": "high"
-  },
-  "status": "unprocessed"
+  "updated_at": '$now',
+  "status": "unprocessed",
+  "project_id": null,
+  "context": null,
+  "priority": "high",
+  "due_date": "2024-03-23T15:00:00",
+  "completed_at": null,
+  "completion_note": null
 }'
 
-# Append to inbox.jsonl (CLI argument)
-bash scripts/append.sh inbox.jsonl "$record"
+# Validate before storing (using gtd-common)
+if ! bash ../gtd-common/scripts/validate.sh task "$record"; then
+  echo "Invalid task record"
+  exit 1
+fi
+
+# Append to tasks.jsonl (CLI argument)
+bash scripts/append.sh tasks.jsonl "$record"
 
 # Or via stdin (echo pipe)
-echo "$record" | bash scripts/append.sh inbox.jsonl
+echo "$record" | bash scripts/append.sh tasks.jsonl
 
 # Or via stdin (here-document)
-bash scripts/append.sh inbox.jsonl << 'EOF'
+bash scripts/append.sh tasks.jsonl << 'EOF'
 {
   "id": "1711077000123456789",
   "content": "给客户发提案",
   "raw_input": "明天下午3点给客户发提案，高优先级",
   "created_at": 1711077000,
-  "parsed": {
-    "time": "2024-03-23T15:00:00",
-    "priority": "high"
-  },
-  "status": "unprocessed"
+  "updated_at": 1711077000,
+  "status": "unprocessed",
+  "project_id": null,
+  "context": null,
+  "priority": "high",
+  "due_date": "2024-03-23T15:00:00",
+  "completed_at": null,
+  "completion_note": null
 }
 EOF
 ```
@@ -303,7 +315,7 @@ EOF
 
 - Appends JSON record to .jsonl file in $GTD_DATA_DIR
 - Creates directory structure if needed
-- Usage: `bash scripts/append.sh inbox.jsonl "$record"` or `echo "$record" | bash scripts/append.sh inbox.jsonl`
+- Usage: `bash scripts/append.sh tasks.jsonl "$record"` or `echo "$record" | bash scripts/append.sh tasks.jsonl`
 - Returns: "OK" on success
 - If `[json]` is omitted, reads JSON from stdin
 
@@ -319,12 +331,6 @@ EOF
 - Usage: `bash scripts/query.sh --today`
 - Returns: JSON array of tasks
 
-**`scripts/complete.sh <task_id>`**
-
-- Marks a task as completed
-- Usage: `bash scripts/complete.sh 1711077000123456789`
-- Returns: "OK: Task <id> marked as completed"
-
 **`scripts/import.sh <file>`**
 
 - Bulk imports tasks from a text file (one per line)
@@ -338,16 +344,16 @@ After storing a task, you can query and manage it:
 ```bash
 # Store a new task (CLI argument)
 record='{...}'
-bash scripts/append.sh inbox.jsonl "$record"
+bash scripts/append.sh tasks.jsonl "$record"
 
 # Store a new task (via stdin)
-echo '{"id":"123","content":"task","status":"unprocessed"}' | bash scripts/append.sh inbox.jsonl
+echo '{"id":"123","content":"task","status":"unprocessed"}' | bash scripts/append.sh tasks.jsonl
 
 # Check pending tasks
 bash scripts/query.sh --pending
 
-# Mark complete when done
-bash scripts/complete.sh 1711077000123456789
+# Mark complete when done (use gtd-complete skill)
+bash ../gtd-complete/scripts/complete-task.sh --id 1711077000123456789 --archive
 
 # Bulk import from file
 cat > tasks.txt << 'EOF'
@@ -423,7 +429,7 @@ Is this part of a project? If so, let me know the project name and I can help or
 ```bash
 # If append.sh fails, retry up to 3 times
 for i in 1 2 3; do
-    if bash scripts/append.sh inbox.jsonl "$record"; then
+    if bash scripts/append.sh tasks.jsonl "$record"; then
         echo "✅ Task captured successfully"
         break
     else
@@ -437,10 +443,10 @@ done
 If all retries fail, preserve data in conversation context:
 
 ````
-I couldn't save to your inbox right now, but here's your task data:
+I couldn't save to your tasks file right now, but here's your task data:
 
 ```json
-{"content":"给客户发提案","time":"2024-03-23T15:00:00","priority":"high"}
+{"content":"给客户发提案","due_date":"2024-03-23T15:00:00","priority":"high"}
 ````
 
 Please try again later, or I can remind you to manually add this.
@@ -451,11 +457,11 @@ Please try again later, or I can remind you to manually add this.
 
 Always validate JSON before calling append.sh:
 ```bash
-# Validate JSON structure
-if echo "$record" | jq . > /dev/null 2>&1; then
-    bash scripts/append.sh inbox.jsonl "$record"
+# Validate JSON structure using gtd-common
+if bash ../gtd-common/scripts/validate.sh task "$record"; then
+    bash scripts/append.sh tasks.jsonl "$record"
 else
-    echo "Error: Invalid JSON structure"
+    echo "Error: Invalid task structure"
     exit 1
 fi
 ````
@@ -468,7 +474,7 @@ fi
 
 **AI Action:**
 
-1. Parse → content: "给客户发提案", time: "2024-03-23T15:00:00", priority: "high"
+1. Parse → content: "给客户发提案", due_date: "2024-03-23T15:00:00", priority: "high"
 2. Check 2-minute rule → No (needs preparation)
 3. No clarification needed
 4. Store via scripts
@@ -654,7 +660,25 @@ fi
 
 # Data Schema
 
-## inbox.jsonl Record Structure
+> **NOTE:** This skill uses the shared data contracts from `gtd-common`. Refer to that skill for the complete Task schema definition.
+>
+> **Schema location:** `@skills/gtd-common/schemas/task.json`
+
+## Task Record Structure
+
+**Key difference from legacy format:** The `parsed` object has been flattened into top-level fields:
+
+| Old Path              | New Path        | Description                          |
+| --------------------- | --------------- | ------------------------------------ |
+| `parsed.time`         | `due_date`      | ISO 8601 deadline                    |
+| `parsed.priority`     | `priority`      | "high", "medium", or "low"           |
+| (new)                 | `project_id`    | Reference to project (`proj_*`)      |
+| (new)                 | `context`       | GTD context tag (@office, etc.)      |
+| (new)                 | `updated_at`    | Last modification timestamp          |
+| (new)                 | `completed_at`  | Completion timestamp                 |
+| (new)                 | `completion_note` | Note about completion              |
+
+### Current Record Format
 
 ```json
 {
@@ -662,47 +686,48 @@ fi
   "content": "给客户发提案",
   "raw_input": "明天下午3点给客户发提案，高优先级",
   "created_at": 1711077000,
-  "parsed": {
-    "time": "2024-03-23T15:00:00",
-    "priority": "high"
-  },
-  "status": "unprocessed"
+  "updated_at": 1711077000,
+  "status": "unprocessed",
+  "project_id": null,
+  "context": null,
+  "priority": "high",
+  "due_date": "2024-03-23T15:00:00",
+  "completed_at": null,
+  "completion_note": null
 }
 ```
 
-## Field Definitions
+### Status Values
 
-| Field             | Type           | Description                                   |
-| ----------------- | -------------- | --------------------------------------------- |
-| `id`              | string         | Unique identifier (nanosecond timestamp)      |
-| `content`         | string         | Clean, actionable task description            |
-| `raw_input`       | string         | Original user input (for reference/debugging) |
-| `created_at`      | number         | Unix timestamp (seconds since epoch)          |
-| `parsed`          | object         | NLP parsing results                           |
-| `parsed.time`     | string \| null | ISO 8601 datetime or null                     |
-| `parsed.priority` | string         | "high", "medium", or "low"                    |
-| `status`          | string         | "unprocessed", "clarifying", or "completed"   |
+| Status        | Description                                 |
+| ------------- | ------------------------------------------- |
+| `unprocessed` | Standard capture, needs processing later    |
+| `clarifying`  | Needs more information before actionable    |
+| `active`      | Ready to be worked on                       |
+| `waiting`     | Blocked, waiting for someone/something      |
+| `someday`     | Might do in the future                      |
+| `completed`   | Already done (via 2-minute rule)            |
 
-## Status Values
-
-- `unprocessed` → Standard capture, needs processing later
-- `clarifying` → Needs more information before it can be actionable
-- `completed` → Already done (via 2-minute rule)
-
-## Data Location
+### Data Location
 
 - **Directory:** `$GTD_DATA_DIR` (environment variable)
 - **Default:** `~/.openclaw/workspace/.gtd/`
-- **File:** `inbox.jsonl` (JSON Lines format)
+- **Files:**
+  - `tasks.jsonl` — All tasks (not completed)
+  - `projects.jsonl` — Project definitions
+  - `archive/completed.jsonl` — Archived completed tasks
 
-Each line is a valid JSON object. Use `jq` or similar tools to query:
+**Query examples:**
 
 ```bash
 # View all high priority tasks
-jq 'select(.parsed.priority == "high")' $GTD_DATA_DIR/inbox.jsonl
+jq 'select(.priority == "high")' $GTD_DATA_DIR/tasks.jsonl
 
 # Count unprocessed items
-jq 'select(.status == "unprocessed")' $GTD_DATA_DIR/inbox.jsonl | wc -l
+jq 'select(.status == "unprocessed")' $GTD_DATA_DIR/tasks.jsonl | wc -l
+
+# List tasks by project
+jq 'select(.project_id == "proj_alpha")' $GTD_DATA_DIR/tasks.jsonl
 ```
 
 ---

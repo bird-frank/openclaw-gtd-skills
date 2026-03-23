@@ -33,3 +33,4 @@ Read these documents only when necessary.
 
 - [Agent Skill Specification](https://agentskills.io/specification)
 - [OpenClaw skill](https://docs.openclaw.ai/tools/skills)
+- [GTD Introduction](./docs/gtd.md)

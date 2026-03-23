@@ -57,4 +57,5 @@ htmlcov/
 *.key
 .env.local
 
-gtd-capture-workspace/
+*-workspace/
+.ruby-version
