@@ -80,7 +80,7 @@ TASK_RECORD='{
   "completed_at": null,
   "completion_note": null
 }'
-echo "$TASK_RECORD" | "$CAPTURE_DIR/scripts/append.sh" tasks.jsonl > /dev/null
+echo "$TASK_RECORD" | "$CAPTURE_DIR/scripts/append.sh" > /dev/null
 assert_equals "exists" "$(test -f "$TEST_DATA_DIR/tasks.jsonl" && echo exists || echo missing)" "tasks.jsonl created"
 
 # Test 3: Find task
@@ -116,7 +116,7 @@ ARCHIVE_TASK_RECORD='{
   "completed_at": null,
   "completion_note": null
 }'
-echo "$ARCHIVE_TASK_RECORD" | "$CAPTURE_DIR/scripts/append.sh" tasks.jsonl > /dev/null
+echo "$ARCHIVE_TASK_RECORD" | "$CAPTURE_DIR/scripts/append.sh" > /dev/null
 
 ARCHIVE_RESULT=$("$COMPLETE_DIR/scripts/complete-task.sh" --id "$ARCHIVE_TASK_ID" --archive --note "Archived task")
 assert_contains '"success": true' "$ARCHIVE_RESULT" "complete with archive returns success"
@@ -145,7 +145,7 @@ for ID in "$BATCH_ID1" "$BATCH_ID2"; do
     "completed_at": null,
     "completion_note": null
   }'
-  echo "$BATCH_RECORD" | "$CAPTURE_DIR/scripts/append.sh" tasks.jsonl > /dev/null
+  echo "$BATCH_RECORD" | "$CAPTURE_DIR/scripts/append.sh" > /dev/null
 done
 
 BATCH_RESULT=$("$COMPLETE_DIR/scripts/complete-batch.sh" --ids "$BATCH_ID1,$BATCH_ID2" --archive)

@@ -1,8 +1,24 @@
 ---
 name: gtd-capture
 description: |
-  **ALWAYS USE THIS SKILL when the user wants to capture any task, idea, to-do, or input into their GTD system.** 
-  **ALWAYS USE THIS SKILL** 当用户显然提及某一项需要完成的任务、或者需要在未来进行的某项活动。
+  **ALWAYS USE THIS SKILL when the user wants to capture ANYTHING into their GTD inbox.**
+  
+  **Capture scope includes (but is not limited to):**
+  - Tasks and to-dos ("Buy milk", "Call John")
+  - Ideas and thoughts ("Idea for a blog post about Python")
+  - Commitments and promises ("I promised Sarah I'd review her proposal")
+  - Concerns and worries ("Worried about the upcoming deadline")
+  - Reference material ("Read this interesting article")
+  - Projects (multi-step outcomes) ("Planning the team offsite")
+  - Any "stuff" that has your attention
+  
+  **In GTD, "capture" means getting everything out of your head and into a trusted system.**
+  Don't filter during capture — dump everything in the inbox first, clarify later.
+
+  **⚠️ CRITICAL RULE: NEVER directly write to data files.**
+  You MUST ONLY use `scripts/append.sh` to append task records to `tasks.jsonl`.
+  Direct file access (e.g., `echo`, `cat`, `jq`, `>>`, shell redirection) is STRICTLY FORBIDDEN.
+  This ensures data integrity, proper validation, and maintains the single-writer principle.
 compatibility: |
   Requires: bash, jq, date command.
   Data stored in: $GTD_DATA_DIR (default: ~/.openclaw/workspace/.gtd)
@@ -20,6 +36,20 @@ This skill implements the **Capture** phase of GTD (Getting Things Done). The go
 - Don't process during capture — just dump it in the inbox
 - Use natural language — the AI will parse it
 - Apply the 2-minute rule for quick wins
+
+### GTD Principle: Capture Without Judgment
+
+In the Capture phase, **do not actively judge priority or assign context**. Only record information explicitly expressed by the user:
+
+| User Input | Action | Example |
+|------------|--------|---------|
+| ✅ Explicit deadline mentioned | Record `due_date` | "明天下午3点前完成" → `due_date: "2024-03-23T15:00:00"` |
+| ✅ Explicit priority mentioned | Record `priority` | "这是一个高优先级的任务" → `priority: "high"` |
+| ✅ Explicit project mentioned | Record `project_id` | "项目Alpha的需求文档" → `project_id: "proj_alpha"` |
+| ❌ Actively judge priority | Leave for Organize phase | Don't guess if not explicitly stated |
+| ❌ Assign context | Leave for Organize phase | `@office`, `@phone` etc. → set to `null` |
+
+> **Remember:** Context and priority assignment are tasks for the **Organize** phase. In Capture, your job is simply to get everything into the inbox as quickly as possible.
 
 ---
 
@@ -247,6 +277,20 @@ If clarification reveals multiple steps:
 
 ### Storage Process
 
+> **⚠️ MANDATORY: You MUST ONLY use `scripts/append.sh` to write new task records.**
+>
+> **FORBIDDEN actions (NEVER do these):**
+> - Direct file writes: `echo '...' >> tasks.jsonl`
+> - Shell redirection: `cat data.json > tasks.jsonl`
+> - Direct jq writes: `jq '...' tasks.jsonl`
+> - Any other direct file manipulation
+>
+> **ONLY allowed method:**
+> - Call `bash scripts/append.sh "$record"` (CLI argument)
+> - Call `echo "$record" | bash scripts/append.sh` (stdin)
+>
+> Violating this rule will corrupt data and break the GTD system.
+
 Generate and store the record:
 
 ```bash
@@ -279,13 +323,13 @@ if ! bash ../gtd-common/scripts/validate.sh task "$record"; then
 fi
 
 # Append to tasks.jsonl (CLI argument)
-bash scripts/append.sh tasks.jsonl "$record"
+bash scripts/append.sh "$record"
 
 # Or via stdin (echo pipe)
-echo "$record" | bash scripts/append.sh tasks.jsonl
+echo "$record" | bash scripts/append.sh
 
 # Or via stdin (here-document)
-bash scripts/append.sh tasks.jsonl << 'EOF'
+bash scripts/append.sh << 'EOF'
 {
   "id": "1711077000123456789",
   "content": "给客户发提案",
@@ -311,25 +355,13 @@ EOF
 - Usage: `id=$(bash scripts/generate-id.sh)`
 - Output: Unix timestamp with nanoseconds (e.g., `1711077000123456789`)
 
-**`scripts/append.sh <file> [json]`**
+**`scripts/append.sh [json]`**
 
-- Appends JSON record to .jsonl file in $GTD_DATA_DIR
+- Appends task record to `tasks.jsonl` in $GTD_DATA_DIR
 - Creates directory structure if needed
-- Usage: `bash scripts/append.sh tasks.jsonl "$record"` or `echo "$record" | bash scripts/append.sh tasks.jsonl`
+- Usage: `bash scripts/append.sh "$record"` or `echo "$record" | bash scripts/append.sh`
 - Returns: "OK" on success
 - If `[json]` is omitted, reads JSON from stdin
-
-**`scripts/query.sh [option]`**
-
-- Queries tasks from inbox
-- Options:
-  - `--pending` - Show unprocessed tasks
-  - `--today` - Show tasks due today
-  - `--high` - Show high priority tasks
-  - `--all` - Show all tasks (default)
-  - `--count` - Return count only
-- Usage: `bash scripts/query.sh --today`
-- Returns: JSON array of tasks
 
 **`scripts/import.sh <file>`**
 
@@ -339,21 +371,15 @@ EOF
 
 ### Using Scripts Together
 
-After storing a task, you can query and manage it:
+**For Capturing Only:**
 
 ```bash
 # Store a new task (CLI argument)
 record='{...}'
-bash scripts/append.sh tasks.jsonl "$record"
+bash scripts/append.sh "$record"
 
 # Store a new task (via stdin)
-echo '{"id":"123","content":"task","status":"unprocessed"}' | bash scripts/append.sh tasks.jsonl
-
-# Check pending tasks
-bash scripts/query.sh --pending
-
-# Mark complete when done (use gtd-complete skill)
-bash ../gtd-complete/scripts/complete-task.sh --id 1711077000123456789 --archive
+echo '{"id":"123","content":"task","status":"unprocessed"}' | bash scripts/append.sh
 
 # Bulk import from file
 cat > tasks.txt << 'EOF'
@@ -363,6 +389,8 @@ Finish report
 EOF
 bash scripts/import.sh tasks.txt
 ```
+
+> **Note:** For querying and modifying tasks after capture, refer to other GTD skills (`gtd-common`, `gtd-complete`).
 
 ## Step 5: Confirm to User
 
@@ -429,7 +457,7 @@ Is this part of a project? If so, let me know the project name and I can help or
 ```bash
 # If append.sh fails, retry up to 3 times
 for i in 1 2 3; do
-    if bash scripts/append.sh tasks.jsonl "$record"; then
+    if bash scripts/append.sh "$record"; then
         echo "✅ Task captured successfully"
         break
     else
@@ -459,7 +487,7 @@ Always validate JSON before calling append.sh:
 ```bash
 # Validate JSON structure using gtd-common
 if bash ../gtd-common/scripts/validate.sh task "$record"; then
-    bash scripts/append.sh tasks.jsonl "$record"
+    bash scripts/append.sh "$record"
 else
     echo "Error: Invalid task structure"
     exit 1
@@ -660,25 +688,9 @@ fi
 
 # Data Schema
 
-> **NOTE:** This skill uses the shared data contracts from `gtd-common`. Refer to that skill for the complete Task schema definition.
->
-> **Schema location:** `@skills/gtd-common/schemas/task.json`
+This skill creates task records with the following structure. For the complete schema definition, see `gtd-common` skill.
 
-## Task Record Structure
-
-**Key difference from legacy format:** The `parsed` object has been flattened into top-level fields:
-
-| Old Path              | New Path        | Description                          |
-| --------------------- | --------------- | ------------------------------------ |
-| `parsed.time`         | `due_date`      | ISO 8601 deadline                    |
-| `parsed.priority`     | `priority`      | "high", "medium", or "low"           |
-| (new)                 | `project_id`    | Reference to project (`proj_*`)      |
-| (new)                 | `context`       | GTD context tag (@office, etc.)      |
-| (new)                 | `updated_at`    | Last modification timestamp          |
-| (new)                 | `completed_at`  | Completion timestamp                 |
-| (new)                 | `completion_note` | Note about completion              |
-
-### Current Record Format
+## Task Record Format
 
 ```json
 {
@@ -697,38 +709,29 @@ fi
 }
 ```
 
-### Status Values
+### Capture-Relevant Fields
 
-| Status        | Description                                 |
-| ------------- | ------------------------------------------- |
-| `unprocessed` | Standard capture, needs processing later    |
-| `clarifying`  | Needs more information before actionable    |
-| `active`      | Ready to be worked on                       |
-| `waiting`     | Blocked, waiting for someone/something      |
-| `someday`     | Might do in the future                      |
-| `completed`   | Already done (via 2-minute rule)            |
+| Field            | Required | Capture Rule                                                              |
+| ---------------- | -------- | ------------------------------------------------------------------------- |
+| `id`             | Yes      | Generated by script (nanosecond timestamp)                                |
+| `content`        | Yes      | Clean task description extracted from user input                          |
+| `raw_input`      | Yes      | Original user input (verbatim)                                            |
+| `created_at`     | Yes      | Unix timestamp (seconds)                                                  |
+| `updated_at`     | Yes      | Same as `created_at`                                                      |
+| `status`         | Yes      | Always `"unprocessed"` for new captures                                   |
+| `due_date`       | No       | Set ONLY if user explicitly mentions a deadline; otherwise `null`         |
+| `priority`       | No       | Set ONLY if user explicitly mentions priority; otherwise default `"medium"` |
+| `project_id`     | No       | Set ONLY if user explicitly mentions a project; otherwise `null`          |
+| `context`        | No       | Always `null` in Capture phase (assigned during Organize)                 |
+| `completed_at`   | No       | Set only for 2-minute tasks completed immediately; otherwise `null`       |
+| `completion_note`| No       | Set only for 2-minute tasks; otherwise `null`                             |
+
+> **Note:** Following GTD principles, do not guess priority or assign context during capture. Only set fields when the user explicitly provides the information.
 
 ### Data Location
 
-- **Directory:** `$GTD_DATA_DIR` (environment variable)
-- **Default:** `~/.openclaw/workspace/.gtd/`
-- **Files:**
-  - `tasks.jsonl` — All tasks (not completed)
-  - `projects.jsonl` — Project definitions
-  - `archive/completed.jsonl` — Archived completed tasks
-
-**Query examples:**
-
-```bash
-# View all high priority tasks
-jq 'select(.priority == "high")' $GTD_DATA_DIR/tasks.jsonl
-
-# Count unprocessed items
-jq 'select(.status == "unprocessed")' $GTD_DATA_DIR/tasks.jsonl | wc -l
-
-# List tasks by project
-jq 'select(.project_id == "proj_alpha")' $GTD_DATA_DIR/tasks.jsonl
-```
+- **Directory:** `$GTD_DATA_DIR` (environment variable, default: `~/.openclaw/workspace/.gtd/`)
+- **File:** `tasks.jsonl` — All active tasks
 
 ---
 
@@ -736,15 +739,19 @@ jq 'select(.project_id == "proj_alpha")' $GTD_DATA_DIR/tasks.jsonl
 
 ## For AI (When Using This Skill)
 
-1. **Capture first, process later** — Don't get bogged down in organizing during capture
-2. **Preserve raw_input** — Always store what the user originally said
-3. **Use numbered options for clarification** — ALWAYS present 3-4 specific choices plus "other" option
+1. **🚨 NEVER write to data files directly — ONLY use `scripts/append.sh`**
+   - Forbidden: `echo`, `cat`, `jq`, `>>`, shell redirection, any direct file write
+   - Required: Always invoke `bash scripts/append.sh "$record"`
+   - This is a HARD constraint — no exceptions, ever
+2. **Capture first, process later** — Don't get bogged down in organizing during capture
+3. **Preserve raw_input** — Always store what the user originally said
+4. **Use numbered options for clarification** — ALWAYS present 3-4 specific choices plus "other" option
    - Reduces user typing effort (just "1", "2", "3")
    - Guides user to think specifically
    - Faster resolution than open-ended questions
-4. **Suggest 2-minute tasks** — Help users maintain momentum
-5. **Be friendly in confirmations** — Use emoji, clear formatting
-6. **Handle errors gracefully** — Never lose the user's data
+5. **Suggest 2-minute tasks** — Help users maintain momentum
+6. **Be friendly in confirmations** — Use emoji, clear formatting
+7. **Handle errors gracefully** — Never lose the user's data
 
 ### Clarification Option Guidelines
 
@@ -775,8 +782,10 @@ jq 'select(.project_id == "proj_alpha")' $GTD_DATA_DIR/tasks.jsonl
 
 # Related Skills
 
-- `gtd-clarify` → Process and clarify captured items (next step)
-- `gtd-organize` → Organize clarified items into projects and contexts
-- `gtd-review` → Weekly review and planning
+- **`gtd-common`** → Query and modify tasks/projects
+- **`gtd-clarify`** → Process and clarify captured items (next step)
+- **`gtd-organize`** → Organize clarified items into projects and contexts
+- **`gtd-complete`** → Complete tasks and archive them
+- **`gtd-review`** → Weekly review and planning
 
 ---

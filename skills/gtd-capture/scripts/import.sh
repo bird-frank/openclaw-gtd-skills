@@ -40,7 +40,7 @@ while IFS= read -r line || [ -n "$line" ]; do
   "completion_note": null
 }'
     
-    $SCRIPT_DIR/append.sh tasks.jsonl "$record"
+    $SCRIPT_DIR/append.sh "$record"
     ((COUNT++)) || true
 done < "$INPUT_FILE"
 

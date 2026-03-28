@@ -55,57 +55,61 @@ test_append_no_args() {
     local result
     result=$("$SKILL_DIR/scripts/append.sh" 2>&1) || true
     
-    if [[ "$result" == *"Usage:"* ]]; then
-        assert_equals "error" "error" "append.sh fails without arguments"
+    if [[ "$result" == *"Error:"* ]]; then
+        assert_equals "error" "error" "append.sh fails without JSON input"
     else
-        assert_equals "usage error" "$result" "append.sh fails without arguments"
+        assert_equals "error message" "$result" "append.sh fails without JSON input"
     fi
 }
 
-test_append_creates_file() {
-    "$SKILL_DIR/scripts/append.sh" "inbox.jsonl" '{"id":"123","content":"test"}' > /dev/null
+test_append_creates_tasks_file() {
+    "$SKILL_DIR/scripts/append.sh" '{"id":"123","content":"test"}' > /dev/null
     
-    if [ -f "$TEST_DATA_DIR/inbox.jsonl" ]; then
-        assert_equals "exists" "exists" "append.sh creates file"
+    if [ -f "$TEST_DATA_DIR/tasks.jsonl" ]; then
+        assert_equals "exists" "exists" "append.sh creates tasks.jsonl"
     else
-        assert_equals "exists" "missing" "append.sh creates file"
+        assert_equals "exists" "missing" "append.sh creates tasks.jsonl"
     fi
 }
 
 test_append_content() {
+    rm -f "$TEST_DATA_DIR/tasks.jsonl"
     local expected='{"id":"456","content":"hello"}'
-    "$SKILL_DIR/scripts/append.sh" "test.jsonl" "$expected" > /dev/null
+    "$SKILL_DIR/scripts/append.sh" "$expected" > /dev/null
     
     local actual
-    actual=$(cat "$TEST_DATA_DIR/test.jsonl")
+    actual=$(cat "$TEST_DATA_DIR/tasks.jsonl")
     
     assert_equals "$expected" "$actual" "append.sh writes correct JSON"
 }
 
-test_append_nested_dirs() {
-    "$SKILL_DIR/scripts/append.sh" "archive/completed.jsonl" '{"id":"789"}' > /dev/null
+test_append_via_stdin() {
+    rm -f "$TEST_DATA_DIR/tasks.jsonl"
+    local expected='{"id":"789","content":"from stdin"}'
+    echo "$expected" | "$SKILL_DIR/scripts/append.sh" > /dev/null
     
-    if [ -d "$TEST_DATA_DIR/archive" ] && [ -f "$TEST_DATA_DIR/archive/completed.jsonl" ]; then
-        assert_equals "created" "created" "append.sh creates nested directories"
-    else
-        assert_equals "created" "missing" "append.sh creates nested directories"
-    fi
+    local actual
+    actual=$(cat "$TEST_DATA_DIR/tasks.jsonl")
+    
+    assert_equals "$expected" "$actual" "append.sh accepts JSON via stdin"
 }
 
 test_append_multiple() {
-    "$SKILL_DIR/scripts/append.sh" "multi.jsonl" '{"n":1}' > /dev/null
-    "$SKILL_DIR/scripts/append.sh" "multi.jsonl" '{"n":2}' > /dev/null
-    "$SKILL_DIR/scripts/append.sh" "multi.jsonl" '{"n":3}' > /dev/null
+    rm -f "$TEST_DATA_DIR/tasks.jsonl"
+    "$SKILL_DIR/scripts/append.sh" '{"n":1}' > /dev/null
+    "$SKILL_DIR/scripts/append.sh" '{"n":2}' > /dev/null
+    "$SKILL_DIR/scripts/append.sh" '{"n":3}' > /dev/null
     
     local count
-    count=$(wc -l < "$TEST_DATA_DIR/multi.jsonl" | tr -d ' ')
+    count=$(wc -l < "$TEST_DATA_DIR/tasks.jsonl" | tr -d ' ')
     
-    assert_equals "3" "$count" "append.sh appends multiple records"
+    assert_equals "3" "$count" "append.sh appends multiple records to tasks.jsonl"
 }
 
 test_append_returns_ok() {
+    rm -f "$TEST_DATA_DIR/tasks.jsonl"
     local result
-    result=$("$SKILL_DIR/scripts/append.sh" "ok.jsonl" '{"test":"ok"}')
+    result=$("$SKILL_DIR/scripts/append.sh" '{"test":"ok"}')
     
     assert_equals "OK" "$result" "append.sh returns OK on success"
 }
@@ -117,9 +121,9 @@ echo ""
 test_generate_id_format
 test_generate_id_uniqueness
 test_append_no_args
-test_append_creates_file
+test_append_creates_tasks_file
 test_append_content
-test_append_nested_dirs
+test_append_via_stdin
 test_append_multiple
 test_append_returns_ok
 
