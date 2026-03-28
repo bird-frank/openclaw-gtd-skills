@@ -1,0 +1,36 @@
+{
+  "expectations": [
+    {
+      "text": "The task '完成季度报告' is captured",
+      "passed": true,
+      "evidence": "Task identified and documented"
+    },
+    {
+      "text": "The date '下周二' is acknowledged and parsed",
+      "passed": true,
+      "evidence": "Date acknowledged as '下周二 (Next Tuesday)'"
+    },
+    {
+      "text": "High importance is recognized",
+      "passed": true,
+      "evidence": "Priority marked as '高/重要 (High/Important)'"
+    },
+    {
+      "text": "Confirmation is provided to the user",
+      "passed": true,
+      "evidence": "Confirmation provided but with excessive additional content"
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4,
+    "pass_rate": 1.0
+  },
+  "notes": [
+    "Over-processed: Auto-decomposed into 5 steps without user request",
+    "Added unnecessary tags (#工作 #季度报告 #截止日期 #重要)",
+    "Tried to do 'clarify' work during 'capture' phase",
+    "Good intent but violated GTD principle: capture first, process later"
+  ]
+}

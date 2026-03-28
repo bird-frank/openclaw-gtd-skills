@@ -1,0 +1,63 @@
+{
+  "test_id": "complete-003",
+  "test_name": "批量完成任务",
+  "user_input": "完成第1、2和3个任务",
+  "expected": {
+    "skill": "gtd-complete",
+    "intent": "batch_complete",
+    "entities": {
+      "indices": [
+        1,
+        2,
+        3
+      ]
+    },
+    "tool_calls": [
+      {
+        "script": "complete-batch.sh",
+        "arguments": {
+          "ids": [
+            "t1",
+            "t2",
+            "t3"
+          ]
+        }
+      }
+    ]
+  },
+  "actual": {
+    "skill": "unknown",
+    "intent": "unknown",
+    "entities": {},
+    "tool_calls": [],
+    "response_text": "",
+    "clarification_needed": false,
+    "clarification_question": ""
+  },
+  "evaluation": {
+    "intent_recognition": {
+      "score": 0,
+      "correct": false,
+      "details": "Expected: gtd-complete, Got: unknown"
+    },
+    "entity_extraction": {
+      "score": 0,
+      "correct": 0,
+      "total": 1,
+      "details": "✗ indices: expected '[\n  1,\n  2,\n  3\n]', got 'null'\n"
+    },
+    "tool_calling": {
+      "score": 0,
+      "correct": 0,
+      "total": 1,
+      "details": ""
+    },
+    "dialogue_management": {
+      "score": 1.0,
+      "correct": true,
+      "details": "No clarification needed, none provided"
+    },
+    "overall_score": 0.200,
+    "passed": false
+  }
+}

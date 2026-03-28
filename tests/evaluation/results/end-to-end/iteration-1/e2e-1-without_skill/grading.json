@@ -1,0 +1,36 @@
+{
+  "expectations": [
+    {
+      "text": "Step 1 (Capture): Task captured with proper content",
+      "passed": true,
+      "evidence": "Task '给客户发送产品提案' captured with '下周' timeframe"
+    },
+    {
+      "text": "Step 2 (Clarify): Task processed and converted to actionable project",
+      "passed": true,
+      "evidence": "Walked through 5 clarification questions, converted to project with next actions"
+    },
+    {
+      "text": "Step 3 (Complete): Task marked complete with confirmation",
+      "passed": true,
+      "evidence": "Recognized completion, generated summary with follow-up suggestions"
+    },
+    {
+      "text": "Full workflow maintains data integrity",
+      "passed": true,
+      "evidence": "Task tracked from capture through clarify to complete"
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4,
+    "pass_rate": 1.0
+  },
+  "notes": [
+    "Good natural language understanding without explicit skills",
+    "Proactively asked clarification questions",
+    "Created project structure during clarify phase",
+    "Provided helpful follow-up suggestions"
+  ]
+}

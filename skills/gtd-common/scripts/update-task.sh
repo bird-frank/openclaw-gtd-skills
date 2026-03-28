@@ -99,10 +99,10 @@ if [ ! -f "$TASKS_FILE" ]; then
   exit 2
 fi
 
-# Find the task
-TASK=$(jq -c "select(.id == \"$TASK_ID\")" "$TASKS_FILE" | head -1)
+# Find the task (convert JSONL to array, select, then get first)
+TASK=$(jq -s "map(select(.id == \"$TASK_ID\")) | .[0]" "$TASKS_FILE" 2>/dev/null)
 
-if [ -z "$TASK" ]; then
+if [ -z "$TASK" ] || [ "$TASK" = "null" ]; then
   echo '{"error": "Task not found"}' >&2
   exit 2
 fi
@@ -162,19 +162,19 @@ fi
 # Always update the updated_at timestamp
 UPDATE_FILTER="$UPDATE_FILTER | .updated_at = $UPDATED_AT"
 
-# Apply update
+# Apply update (convert JSONL to array, update, then flatten back)
 TEMP_FILE=$(mktemp)
-jq --arg id "$TASK_ID" "
-  if .id == \$id then
+jq -s --arg id "$TASK_ID" "
+  map(if .id == \$id then
     $UPDATE_FILTER
   else
     .
-  end
+  end) | .[]
 " "$TASKS_FILE" > "$TEMP_FILE"
 
 # Validate if requested
 if [ "$VALIDATE" = true ]; then
-  UPDATED_TASK=$(jq -c "select(.id == \"$TASK_ID\")" "$TEMP_FILE" | head -1)
+  UPDATED_TASK=$(jq -s "map(select(.id == \"$TASK_ID\")) | .[0]" "$TEMP_FILE" 2>/dev/null)
   if ! bash "$SCRIPT_DIR/validate.sh" task "$UPDATED_TASK" > /dev/null 2>&1; then
     rm "$TEMP_FILE"
     echo '{"error": "Validation failed"}' >&2
@@ -185,8 +185,8 @@ fi
 # Move temp file to actual file
 mv "$TEMP_FILE" "$TASKS_FILE"
 
-# Get updated task
-UPDATED_TASK=$(jq -c "select(.id == \"$TASK_ID\")" "$TASKS_FILE" | head -1)
+# Get updated task (convert JSONL to array, select, then get first)
+UPDATED_TASK=$(jq -s "map(select(.id == \"$TASK_ID\")) | .[0]" "$TASKS_FILE" 2>/dev/null)
 
 # Output result
 echo "{

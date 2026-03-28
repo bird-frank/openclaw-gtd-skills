@@ -1,0 +1,48 @@
+{
+  "test_id": "capture-005",
+  "test_name": "2分钟任务检测",
+  "user_input": "回复张三邮件",
+  "expected": {
+    "skill": "gtd-capture",
+    "intent": "capture_task",
+    "entities": {
+      "content": "回复张三邮件"
+    },
+    "two_minute_rule": true
+  },
+  "actual": {
+    "skill": "unknown",
+    "intent": "unknown",
+    "entities": {},
+    "tool_calls": [],
+    "response_text": "",
+    "clarification_needed": false,
+    "clarification_question": ""
+  },
+  "evaluation": {
+    "intent_recognition": {
+      "score": 0,
+      "correct": false,
+      "details": "Expected: gtd-capture, Got: unknown"
+    },
+    "entity_extraction": {
+      "score": 0,
+      "correct": 0,
+      "total": 1,
+      "details": "✗ content: expected '回复张三邮件', got 'null'\n"
+    },
+    "tool_calling": {
+      "score": 1.0,
+      "correct": 0,
+      "total": 0,
+      "details": "No tool calls expected"
+    },
+    "dialogue_management": {
+      "score": 1.0,
+      "correct": true,
+      "details": "No clarification needed, none provided"
+    },
+    "overall_score": 0.450,
+    "passed": false
+  }
+}

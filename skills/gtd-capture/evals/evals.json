@@ -3,114 +3,76 @@
   "evals": [
     {
       "id": 1,
+      "name": "capture-with-time-and-priority",
       "prompt": "明天下午3点提醒我给客户发提案，高优先级",
       "expected_output": "Task captured with: content='给客户发提案', time='tomorrow 15:00', priority='high'. Stored in tasks.jsonl with proper JSON structure.",
       "files": [],
-      "assertions": [
-        {
-          "type": "json_structure",
-          "description": "Output must contain valid JSON record with required fields"
-        },
-        {
-          "type": "contains",
-          "target": "给客户发提案",
-          "description": "Task content should be extracted and stored"
-        },
-        {
-          "type": "contains",
-          "target": "高",
-          "description": "Should acknowledge high priority"
-        }
+      "expectations": [
+        "The response confirms the task was captured",
+        "The task content '给客户发提案' is extracted and acknowledged",
+        "The time expression '明天下午3点' is parsed and acknowledged",
+        "High priority is recognized and confirmed"
       ]
     },
     {
       "id": 2,
+      "name": "vague-input-needs-clarification",
       "prompt": "网站",
       "expected_output": "AI asks for clarification about what specifically needs to be done with the website. No task stored until clarification received.",
       "files": [],
-      "assertions": [
-        {
-          "type": "contains",
-          "target": "what",
-          "description": "Should ask clarifying question"
-        },
-        {
-          "type": "contains",
-          "target": "specifically",
-          "description": "Should ask what specifically needs to be done"
-        }
+      "expectations": [
+        "The AI asks a clarifying question instead of capturing a vague task",
+        "The response requests specific details about what needs to be done",
+        "No confirmation of task capture is given"
       ]
     },
     {
       "id": 3,
+      "name": "two-minute-task-detection",
       "prompt": "回复张三邮件",
       "expected_output": "AI detects this as a 2-minute task and suggests doing it now. If user declines, stores as normal task with medium priority.",
       "files": [],
-      "assertions": [
-        {
-          "type": "contains",
-          "target": "2-minute",
-          "description": "Should mention 2-minute rule"
-        },
-        {
-          "type": "contains",
-          "target": "回复",
-          "description": "Should reference the task content"
-        }
+      "expectations": [
+        "The AI recognizes this as a quick task",
+        "The 2-minute rule is mentioned in the response",
+        "The AI suggests doing it immediately rather than capturing"
       ]
     },
     {
       "id": 4,
+      "name": "capture-with-future-date",
       "prompt": "下周二需要完成季度报告，很重要",
       "expected_output": "Task captured with: content='完成季度报告', time='next Tuesday', priority='high'. Confirm to user.",
       "files": [],
-      "assertions": [
-        {
-          "type": "contains",
-          "target": "下周二",
-          "description": "Should acknowledge the time expression"
-        },
-        {
-          "type": "contains",
-          "target": "季度报告",
-          "description": "Should extract task content"
-        }
+      "expectations": [
+        "The task '完成季度报告' is captured",
+        "The date '下周二' is acknowledged and parsed",
+        "High importance is recognized",
+        "Confirmation is provided to the user"
       ]
     },
     {
       "id": 5,
+      "name": "simple-task-capture",
       "prompt": "记住我要买牛奶",
       "expected_output": "Task captured with: content='买牛奶', no time, priority='medium'. Simple confirmation shown.",
       "files": [],
-      "assertions": [
-        {
-          "type": "contains",
-          "target": "买牛奶",
-          "description": "Should extract task content"
-        },
-        {
-          "type": "contains",
-          "target": "✅",
-          "description": "Should show confirmation with checkmark"
-        }
+      "expectations": [
+        "The task '买牛奶' is successfully captured",
+        "A simple confirmation is shown to the user",
+        "The response indicates the task has been saved"
       ]
     },
     {
       "id": 6,
+      "name": "english-task-capture",
       "prompt": "Capture this: call John about the project proposal tomorrow morning",
       "expected_output": "Task captured with: content='call John about the project proposal', time='tomorrow morning (09:00)', priority='medium'.",
       "files": [],
-      "assertions": [
-        {
-          "type": "contains",
-          "target": "call John",
-          "description": "Should extract English task content"
-        },
-        {
-          "type": "contains",
-          "target": "tomorrow",
-          "description": "Should acknowledge time expression"
-        }
+      "expectations": [
+        "English task content is properly extracted",
+        "The time expression 'tomorrow morning' is parsed",
+        "Confirmation is provided in English"
       ]
     }
   ]

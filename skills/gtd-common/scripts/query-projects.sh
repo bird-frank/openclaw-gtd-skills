@@ -150,8 +150,8 @@ if [ "$LIMIT" -gt 0 ]; then
   JQ_FILTER="$JQ_FILTER | .[0:$LIMIT]"
 fi
 
-# Execute query
-RESULT=$(jq "$JQ_FILTER" "$PROJECTS_FILE" 2>/dev/null || echo "[]")
+# Execute query (convert JSONL to JSON array with -s)
+RESULT=$(jq -s "$JQ_FILTER" "$PROJECTS_FILE" 2>/dev/null || echo "[]")
 
 # If with-tasks flag is set, enrich with task information
 if [ "$WITH_TASKS" = true ] && [ -f "$TASKS_FILE" ]; then

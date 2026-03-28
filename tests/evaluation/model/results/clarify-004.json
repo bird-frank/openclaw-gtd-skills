@@ -1,0 +1,47 @@
+{
+  "test_id": "clarify-004",
+  "test_name": "移到未来可能",
+  "user_input": "这个暂时不做，以后再说",
+  "expected": {
+    "skill": "gtd-clarify",
+    "intent": "defer_task",
+    "entities": {
+      "new_status": "someday"
+    }
+  },
+  "actual": {
+    "skill": "unknown",
+    "intent": "unknown",
+    "entities": {},
+    "tool_calls": [],
+    "response_text": "",
+    "clarification_needed": false,
+    "clarification_question": ""
+  },
+  "evaluation": {
+    "intent_recognition": {
+      "score": 0,
+      "correct": false,
+      "details": "Expected: gtd-clarify, Got: unknown"
+    },
+    "entity_extraction": {
+      "score": 0,
+      "correct": 0,
+      "total": 1,
+      "details": "✗ new_status: expected 'someday', got 'null'\n"
+    },
+    "tool_calling": {
+      "score": 1.0,
+      "correct": 0,
+      "total": 0,
+      "details": "No tool calls expected"
+    },
+    "dialogue_management": {
+      "score": 1.0,
+      "correct": true,
+      "details": "No clarification needed, none provided"
+    },
+    "overall_score": 0.450,
+    "passed": false
+  }
+}

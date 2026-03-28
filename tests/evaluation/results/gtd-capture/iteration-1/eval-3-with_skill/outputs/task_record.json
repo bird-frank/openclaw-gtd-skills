@@ -1,0 +1,14 @@
+{
+  "id": "1711077000123456789",
+  "content": "回复张三邮件",
+  "raw_input": "回复张三邮件",
+  "created_at": 1711077000,
+  "updated_at": 1711077000,
+  "status": "completed",
+  "project_id": null,
+  "context": null,
+  "priority": "medium",
+  "due_date": null,
+  "completed_at": 1711077000,
+  "completion_note": "Completed as 2-minute task"
+}

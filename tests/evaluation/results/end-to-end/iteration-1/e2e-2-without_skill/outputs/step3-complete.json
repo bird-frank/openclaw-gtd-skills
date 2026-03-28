@@ -1,0 +1,67 @@
+{
+  "step": "complete",
+  "input": "完成了预订年会场地",
+  "completion_result": {
+    "matched_subtask_id": "subtask_002",
+    "matched_subtask_title": "预订年会场地",
+    "action_taken": "marked_as_completed",
+    "completed_at": "2026-03-28",
+    "project_progress": {
+      "project_id": "project_001",
+      "project_title": "准备公司年会",
+      "total_subtasks": 8,
+      "completed_subtasks": 1,
+      "remaining_subtasks": 7,
+      "completion_percentage": 12.5
+    },
+    "updated_subtasks": [
+      {
+        "id": "subtask_001",
+        "title": "确定年会预算",
+        "status": "pending"
+      },
+      {
+        "id": "subtask_002",
+        "title": "预订年会场地",
+        "status": "completed",
+        "completed_at": "2026-03-28"
+      },
+      {
+        "id": "subtask_003",
+        "title": "制定年会流程",
+        "status": "pending"
+      },
+      {
+        "id": "subtask_004",
+        "title": "通知全体员工",
+        "status": "pending"
+      },
+      {
+        "id": "subtask_005",
+        "title": "准备年会奖品",
+        "status": "pending"
+      },
+      {
+        "id": "subtask_006",
+        "title": "安排餐饮",
+        "status": "pending"
+      },
+      {
+        "id": "subtask_007",
+        "title": "准备年会PPT/视频",
+        "status": "pending"
+      },
+      {
+        "id": "subtask_008",
+        "title": "现场布置",
+        "status": "pending"
+      }
+    ],
+    "next_recommended_actions": [
+      "确定年会预算（subtask_001）- 预算确认是后续采购的基础",
+      "制定年会流程（subtask_003）- 有了场地后可以确定流程细节",
+      "通知全体员工（subtask_004）- 通知时间地点"
+    ],
+    "workflow_status": "project_active"
+  }
+}

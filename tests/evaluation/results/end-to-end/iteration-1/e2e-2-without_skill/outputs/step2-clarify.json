@@ -1,0 +1,75 @@
+{
+  "step": "clarify",
+  "input": "这个'准备公司年会'任务需要理清一下，看起来挺复杂的",
+  "clarification_result": {
+    "original_item_id": "task_001",
+    "original_title": "准备公司年会",
+    "determination": "project",
+    "reason": "Multi-step outcome requiring multiple components and sequential actions",
+    "converted_to_project": true,
+    "project_id": "project_001",
+    "project_title": "准备公司年会",
+    "project_outcome": "成功举办公司年会，所有员工参与并获得良好体验",
+    "subtasks": [
+      {
+        "id": "subtask_001",
+        "title": "确定年会预算",
+        "status": "pending",
+        "notes": "与财务部门确认可用预算"
+      },
+      {
+        "id": "subtask_002",
+        "title": "预订年会场地",
+        "status": "pending",
+        "notes": "选择合适地点，确认容纳人数和设备"
+      },
+      {
+        "id": "subtask_003",
+        "title": "制定年会流程",
+        "status": "pending",
+        "notes": "安排开场、颁奖、节目、晚宴等环节"
+      },
+      {
+        "id": "subtask_004",
+        "title": "通知全体员工",
+        "status": "pending",
+        "notes": "发送年会通知，收集参与意向"
+      },
+      {
+        "id": "subtask_005",
+        "title": "准备年会奖品",
+        "status": "pending",
+        "notes": "采购抽奖奖品和优秀员工奖励"
+      },
+      {
+        "id": "subtask_006",
+        "title": "安排餐饮",
+        "status": "pending",
+        "notes": "确定菜单，预订餐饮服务"
+      },
+      {
+        "id": "subtask_007",
+        "title": "准备年会PPT/视频",
+        "status": "pending",
+        "notes": "制作年度回顾、领导发言等材料"
+      },
+      {
+        "id": "subtask_008",
+        "title": "现场布置",
+        "status": "pending",
+        "notes": "舞台、背景板、座位安排等"
+      }
+    ],
+    "next_actions": [
+      {
+        "task_id": "subtask_001",
+        "action": "确定年会预算"
+      },
+      {
+        "task_id": "subtask_002",
+        "action": "预订年会场地"
+      }
+    ]
+  },
+  "decomposition_quality": "complete - based on general event planning knowledge"
+}

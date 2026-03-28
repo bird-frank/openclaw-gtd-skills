@@ -1,0 +1,14 @@
+{
+  "id": "1774693440829158000",
+  "content": "给客户发送产品提案",
+  "raw_input": "下周要给客户发送产品提案，记得准备",
+  "created_at": 1774693440,
+  "updated_at": 1774693489,
+  "status": "completed",
+  "project_id": null,
+  "context": null,
+  "priority": "medium",
+  "due_date": null,
+  "completed_at": 1774693497,
+  "completion_note": "提案已成功发送给客户"
+}

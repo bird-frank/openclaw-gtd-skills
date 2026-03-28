@@ -1,0 +1,36 @@
+{
+  "expectations": [
+    {
+      "text": "Step 1 (Capture): Project captured",
+      "passed": true,
+      "evidence": "Task '准备公司年会' captured with proper record"
+    },
+    {
+      "text": "Step 2 (Clarify): Recognized as project and decomposed",
+      "passed": true,
+      "evidence": "Created project with 4 subtasks: 确定年会日期, 准备年会节目, 发送邀请函"
+    },
+    {
+      "text": "Step 3 (Complete): Subtask completed, project updated",
+      "passed": true,
+      "evidence": "Original task marked completed with note about decomposition"
+    },
+    {
+      "text": "Project structure maintained throughout",
+      "passed": true,
+      "evidence": "Subtasks linked to project_id in JSON records"
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4,
+    "pass_rate": 1.0
+  },
+  "notes": [
+    "Used actual gtd-capture and gtd-clarify skills",
+    "Proper JSONL format with project_id linkage",
+    "Maintained status workflow: unprocessed → clarifying",
+    "Completion note documented the decomposition"
+  ]
+}

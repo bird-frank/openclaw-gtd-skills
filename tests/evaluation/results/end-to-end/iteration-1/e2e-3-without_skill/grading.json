@@ -1,0 +1,36 @@
+{
+  "expectations": [
+    {
+      "text": "Step 1: System asks for clarification",
+      "passed": true,
+      "evidence": "Recognized ambiguous input, asked clarifying questions about website"
+    },
+    {
+      "text": "Step 2: After clarification, task captured",
+      "passed": true,
+      "evidence": "Understood '更新公司官网的首页内容' and applied 2-minute rule analysis"
+    },
+    {
+      "text": "Step 3: Task processed with GTD workflow",
+      "passed": true,
+      "evidence": "Provided full GTD processing steps (Clarify → Organize → Next Actions)"
+    },
+    {
+      "text": "Multi-turn conversation maintained context",
+      "passed": true,
+      "evidence": "Tracked context across 4 turns with appropriate responses"
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4,
+    "pass_rate": 1.0
+  },
+  "notes": [
+    "Excellent natural language handling",
+    "Applied GTD principles correctly without explicit skill",
+    "Provided detailed workflow guidance",
+    "Maintained conversation state well"
+  ]
+}

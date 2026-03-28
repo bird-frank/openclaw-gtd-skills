@@ -1,0 +1,10 @@
+{
+  "eval_id": 2,
+  "eval_name": "vague-input-needs-clarification",
+  "prompt": "网站",
+  "expectations": [
+    "The AI asks a clarifying question instead of capturing a vague task",
+    "The response requests specific details about what needs to be done",
+    "No confirmation of task capture is given"
+  ]
+}

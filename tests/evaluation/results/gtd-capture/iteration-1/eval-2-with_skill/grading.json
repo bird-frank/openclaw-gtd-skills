@@ -1,0 +1,30 @@
+{
+  "expectations": [
+    {
+      "text": "The AI asks a clarifying question instead of capturing a vague task",
+      "passed": true,
+      "evidence": "Response starts with '🤔 网站这个词比较模糊。请选择最符合的选项'"
+    },
+    {
+      "text": "The response requests specific details about what needs to be done",
+      "passed": true,
+      "evidence": "Provided 4 specific options for clarification"
+    },
+    {
+      "text": "No confirmation of task capture is given",
+      "passed": true,
+      "evidence": "No task was stored; waiting for user to select option 1-4"
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "notes": [
+    "Perfect execution of clarification workflow",
+    "Followed skill protocol: 'cannot store this task yet because the input is too vague'",
+    "Provided helpful options to guide user"
+  ]
+}

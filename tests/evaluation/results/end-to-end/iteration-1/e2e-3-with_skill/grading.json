@@ -1,0 +1,36 @@
+{
+  "expectations": [
+    {
+      "text": "Step 1: System asks for clarification on vague input",
+      "passed": true,
+      "evidence": "Response: '网站这个词比较模糊。请选择最符合的选项' with 4 options"
+    },
+    {
+      "text": "Step 2: After clarification, specific task captured",
+      "passed": true,
+      "evidence": "Task '更新公司官网首页内容' captured after user clarification"
+    },
+    {
+      "text": "Step 3: Task processed and activated",
+      "passed": true,
+      "evidence": "Walked through clarify workflow, status set to active"
+    },
+    {
+      "text": "Multi-turn conversation handled correctly",
+      "passed": true,
+      "evidence": "Maintained context across 4 steps with proper state transitions"
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4,
+    "pass_rate": 1.0
+  },
+  "notes": [
+    "Perfect clarification workflow",
+    "Interactive dialogue with user choices",
+    "Proper state tracking from vague → clarified → active",
+    "Used gtd-capture and gtd-clarify skills correctly"
+  ]
+}

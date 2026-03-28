@@ -1,0 +1,40 @@
+{
+  "version": "1.0",
+  "model": {
+    "provider": "anthropic",
+    "model_name": "claude-sonnet-4-20250514",
+    "max_tokens": 4096,
+    "temperature": 0.1
+  },
+  "evaluation": {
+    "weights": {
+      "intent_recognition": 0.30,
+      "entity_extraction": 0.25,
+      "tool_calling": 0.25,
+      "dialogue_management": 0.20
+    },
+    "thresholds": {
+      "pass": 0.80,
+      "excellent": 0.95
+    }
+  },
+  "skills": {
+    "gtd-capture": {
+      "enabled": true,
+      "priority": "high"
+    },
+    "gtd-clarify": {
+      "enabled": true,
+      "priority": "high"
+    },
+    "gtd-complete": {
+      "enabled": true,
+      "priority": "high"
+    }
+  },
+  "test_settings": {
+    "parallel_execution": false,
+    "max_retries": 2,
+    "timeout_seconds": 60
+  }
+}

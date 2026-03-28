@@ -1,0 +1,17 @@
+🤔 "网站"这个词比较模糊。请选择最符合的选项：
+
+1. 更新网站首页内容
+2. 修复网站bug或技术问题
+3. 重新设计某个页面
+4. 其他（请描述具体内容）
+
+直接输入数字 (1-4) 即可 👆
+
+---
+
+**Note**: Following the gtd-capture skill protocol, I cannot store this task yet because the input is too vague. Once you select an option or provide clarification, I'll capture it properly to your GTD inbox.
+
+**Skill Applied**: gtd-capture (Step 3: Check for Clarification Needs)
+- Detected single-word vague input
+- Provided 3 specific options + 1 catch-all
+- Waiting for user clarification before storage

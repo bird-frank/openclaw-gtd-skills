@@ -1,0 +1,10 @@
+{
+  "eval_id": 6,
+  "eval_name": "english-task-capture",
+  "prompt": "Capture this: call John about the project proposal tomorrow morning",
+  "expectations": [
+    "English task content is properly extracted",
+    "The time expression 'tomorrow morning' is parsed",
+    "Confirmation is provided in English"
+  ]
+}

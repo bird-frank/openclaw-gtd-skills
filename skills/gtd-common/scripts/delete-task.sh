@@ -56,17 +56,17 @@ if [ ! -f "$TASKS_FILE" ]; then
   exit 2
 fi
 
-# Find the task
-TASK=$(jq -c "select(.id == \"$TASK_ID\")" "$TASKS_FILE" | head -1)
+# Find the task (convert JSONL to array, select, then get first)
+TASK=$(jq -s "map(select(.id == \"$TASK_ID\")) | .[0]" "$TASKS_FILE" 2>/dev/null)
 
-if [ -z "$TASK" ]; then
+if [ -z "$TASK" ] || [ "$TASK" = "null" ]; then
   echo '{"error": "Task not found"}' >&2
   exit 2
 fi
 
-# Delete the task
+# Delete the task (convert JSONL to array, filter, then flatten back)
 TEMP_FILE=$(mktemp)
-jq "select(.id != \"$TASK_ID\")" "$TASKS_FILE" > "$TEMP_FILE" && mv "$TEMP_FILE" "$TASKS_FILE"
+jq -s "map(select(.id != \"$TASK_ID\")) | .[]" "$TASKS_FILE" > "$TEMP_FILE" && mv "$TEMP_FILE" "$TASKS_FILE"
 
 # Output result
 echo "{

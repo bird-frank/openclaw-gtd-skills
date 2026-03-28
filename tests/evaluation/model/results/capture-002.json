@@ -1,0 +1,50 @@
+{
+  "test_id": "capture-002",
+  "test_name": "带截止日期的任务",
+  "user_input": "明天下午3点给客户发提案",
+  "expected": {
+    "skill": "gtd-capture",
+    "intent": "capture_task",
+    "entities": {
+      "content": "给客户发提案",
+      "priority": "medium",
+      "due_date": "tomorrow_15:00"
+    },
+    "clarification_needed": false
+  },
+  "actual": {
+    "skill": "unknown",
+    "intent": "unknown",
+    "entities": {},
+    "tool_calls": [],
+    "response_text": "",
+    "clarification_needed": false,
+    "clarification_question": ""
+  },
+  "evaluation": {
+    "intent_recognition": {
+      "score": 0,
+      "correct": false,
+      "details": "Expected: gtd-capture, Got: unknown"
+    },
+    "entity_extraction": {
+      "score": 0,
+      "correct": 0,
+      "total": 3,
+      "details": "✗ content: expected '给客户发提案', got 'null'\n✗ due_date: expected 'tomorrow_15:00', got 'null'\n✗ priority: expected 'medium', got 'null'\n"
+    },
+    "tool_calling": {
+      "score": 1.0,
+      "correct": 0,
+      "total": 0,
+      "details": "No tool calls expected"
+    },
+    "dialogue_management": {
+      "score": 1.0,
+      "correct": true,
+      "details": "No clarification needed, none provided"
+    },
+    "overall_score": 0.450,
+    "passed": false
+  }
+}

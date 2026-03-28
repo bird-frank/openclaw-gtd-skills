@@ -1,0 +1,36 @@
+{
+  "expectations": [
+    {
+      "text": "Step 1 (Capture): Task captured with proper details",
+      "passed": true,
+      "evidence": "Used actual gtd-capture skill, task '给客户发送产品提案' captured with ID 1774693440829158000"
+    },
+    {
+      "text": "Step 2 (Clarify): Task processed and activated",
+      "passed": true,
+      "evidence": "Used gtd-clarify skill, queried inbox, processed task"
+    },
+    {
+      "text": "Step 3 (Complete): Task marked complete",
+      "passed": false,
+      "evidence": "Transcript incomplete - step 3 not fully shown in output"
+    },
+    {
+      "text": "Full workflow executed with proper skills",
+      "passed": true,
+      "evidence": "Used actual skill scripts (append.sh, query-tasks.sh) for capture and clarify"
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 1,
+    "total": 4,
+    "pass_rate": 0.75
+  },
+  "notes": [
+    "Used actual GTD skill scripts",
+    "Proper JSONL format for task storage",
+    "Step 3 completion not fully documented in output",
+    "Skill-based approach more structured"
+  ]
+}

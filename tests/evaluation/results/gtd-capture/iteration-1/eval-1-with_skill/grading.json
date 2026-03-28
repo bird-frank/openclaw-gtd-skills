@@ -1,0 +1,35 @@
+{
+  "expectations": [
+    {
+      "text": "The response confirms the task was captured",
+      "passed": true,
+      "evidence": "Response shows '✅ 已捕获任务' with task details"
+    },
+    {
+      "text": "The task content '给客户发提案' is extracted and acknowledged",
+      "passed": true,
+      "evidence": "Task: 给客户发提案 clearly shown"
+    },
+    {
+      "text": "The time expression '明天下午3点' is parsed and acknowledged",
+      "passed": true,
+      "evidence": "Time parsed as '明天 15:00 (2026-03-29)'"
+    },
+    {
+      "text": "High priority is recognized and confirmed",
+      "passed": true,
+      "evidence": "Priority shown as '高' (High)"
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4,
+    "pass_rate": 1.0
+  },
+  "notes": [
+    "Excellent execution following gtd-capture skill",
+    "Provided bilingual confirmation (Chinese + English)",
+    "Asked if this is part of a project (proper GTD workflow)"
+  ]
+}

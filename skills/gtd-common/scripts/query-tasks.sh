@@ -223,8 +223,8 @@ if [ "$LIMIT" -gt 0 ]; then
   JQ_FILTER="$JQ_FILTER | .[0:$LIMIT]"
 fi
 
-# Execute query
-RESULT=$(jq "$JQ_FILTER" "$TASKS_FILE" 2>/dev/null || echo "[]")
+# Execute query (convert JSONL to JSON array with -s)
+RESULT=$(jq -s "$JQ_FILTER" "$TASKS_FILE" 2>/dev/null || echo "[]")
 
 # Format output
 if [ "$FORMAT" = "count" ]; then

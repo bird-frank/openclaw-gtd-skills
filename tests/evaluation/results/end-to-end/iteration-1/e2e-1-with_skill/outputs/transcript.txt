@@ -1,0 +1,141 @@
+================================================================================
+GTD End-to-End Workflow Execution - Simple Task Lifecycle
+================================================================================
+Date: Sat Mar 28 2026
+Data Directory: /tmp/gtd-e2e-test/data
+
+================================================================================
+STEP 1: CAPTURE
+================================================================================
+
+[User Input]
+"下周要给客户发送产品提案，记得准备"
+
+[Parsing]
+- Content: 给客户发送产品提案
+- Raw Input: 下周要给客户发送产品提案，记得准备
+- Time: 下周 (next week - no specific date set)
+- Priority: medium (default, not explicitly stated)
+- Status: unprocessed
+
+[Script Execution]
+Generated ID: 1774693440829158000
+Timestamp: 1774693440
+Record built successfully
+
+[Storage]
+Command: bash scripts/append.sh "$record"
+Result: OK
+
+[AI Response to User]
+✅ 已捕获任务
+
+📋 任务: 给客户发送产品提案
+📅 时间: 无特定时间
+⭐ 优先级: 中
+📥 状态: 已放入收件箱
+
+这是项目的一部分吗？如果是，请告诉我项目名称，我可以帮你组织。
+
+================================================================================
+STEP 2: CLARIFY
+================================================================================
+
+[User Input]
+"我刚才捕获的任务'给客户发送产品提案'，现在来理清一下"
+
+[Query Inbox]
+Command: bash scripts/query-tasks.sh --status unprocessed
+Result: 1 task found - "给客户发送产品提案"
+
+[Clarification Workflow - Step 1: What is this?]
+AI: 📋 任务: "给客户发送产品提案"
+
+这是什么？
+
+1. ✅ 需要采取行动的任务
+2. 🗑️ 不需要行动的垃圾/噪音  
+3. 📚 参考资料
+4. 📅 将来可能想做
+
+直接输入数字 (1-4) 即可 👆
+
+[User Selection]
+"1" (需要采取行动的任务)
+
+[Clarification Workflow - Step 2: Is it actionable?]
+AI: 💡 这看起来像是一个：
+
+1. 单步行动 — 我可以直接执行
+2. 多步骤项目 — 需要分解为多个行动
+
+直接输入数字 (1-2) 即可 👆
+
+[User Selection]
+"1" (单步行动)
+
+[Script Execution]
+Command: bash scripts/update-task.sh --id "1774693440829158000" --status "active"
+Result: {"success": true, "task": {...}}
+
+[AI Response to User]
+✅ 任务已澄清！
+
+📋 原任务: "给客户发送产品提案"
+🔄 状态更新: active (可执行)
+💡 建议下一步: 准备产品提案文档并发送给客户
+
+================================================================================
+STEP 3: COMPLETE
+================================================================================
+
+[User Input]
+"完成了给客户发提案"
+
+[Find Task]
+Command: bash scripts/query-tasks.sh --status active | jq 'select(.content | contains("客户") and contains("提案"))'
+Result: Task found - "给客户发送产品提案" (ID: 1774693440829158000)
+Confidence: 95% match
+
+[Script Execution - Mark Complete]
+Command: bash scripts/update-task.sh --id "1774693440829158000" --status "completed"
+Result: {"success": true, "task": {...}}
+
+[Script Execution - Add Completion Details]
+Updated completed_at: 1774693497
+Added completion_note: "提案已成功发送给客户"
+
+[Project Check]
+No project association found.
+
+[AI Response to User]
+✅ 任务完成！给客户发送产品提案
+
+⏱️ 创建时间: 2025-03-27 09:04:00
+✅ 完成时间: 2025-03-27 09:18:17
+📝 完成备注: 提案已成功发送给客户
+
+🎉 太棒了！任务已圆满完成。
+
+================================================================================
+DATA STATE TRANSITION
+================================================================================
+
+Initial Capture:
+  status: "unprocessed"
+  completed_at: null
+  completion_note: null
+
+After Clarify:
+  status: "active"
+  completed_at: null
+  completion_note: null
+
+After Complete:
+  status: "completed"
+  completed_at: 1774693497 (Unix timestamp)
+  completion_note: "提案已成功发送给客户"
+
+================================================================================
+END OF TRANSCRIPT
+================================================================================

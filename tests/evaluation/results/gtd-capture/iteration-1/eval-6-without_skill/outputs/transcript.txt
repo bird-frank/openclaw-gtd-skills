@@ -1,0 +1,20 @@
+User wants me to capture a GTD item: "call John about the project proposal tomorrow morning"
+
+This is a GTD capture task. Let me think through what this means:
+
+1. The user wants to capture a task/action item
+2. The task is: "call John about the project proposal"
+3. The context is: "tomorrow morning"
+
+In GTD methodology, capturing means:
+- Recording the task as-is without immediate processing
+- Not trying to organize it right away
+- Just getting it out of the head and into a trusted system
+
+I should:
+1. Acknowledge the capture
+2. Show what was captured (the raw input)
+3. Optionally suggest the structured form if relevant
+4. Confirm it was captured successfully
+
+Let me create a proper response and save the outputs as requested.

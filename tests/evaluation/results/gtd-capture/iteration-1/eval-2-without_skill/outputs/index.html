@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GTD 任务管理系统</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>GTD 任务管理</h1>
+        <nav>
+            <a href="#inbox">收件箱</a>
+            <a href="#projects">项目</a>
+            <a href="#actions">下一步行动</a>
+            <a href="#waiting">等待中</a>
+        </nav>
+    </header>
+    
+    <main>
+        <section id="inbox">
+            <h2>收件箱</h2>
+            <div class="task-input">
+                <input type="text" id="newTask" placeholder="添加新任务...">
+                <button onclick="addTask()">添加</button>
+            </div>
+            <ul id="taskList"></ul>
+        </section>
+        
+        <section id="projects">
+            <h2>项目列表</h2>
+            <ul>
+                <li>项目 A</li>
+                <li>项目 B</li>
+            </ul>
+        </section>
+    </main>
+    
+    <footer>
+        <p>&copy; 2026 GTD System</p>
+    </footer>
+    
+    <script src="app.js"></script>
+</body>
+</html>

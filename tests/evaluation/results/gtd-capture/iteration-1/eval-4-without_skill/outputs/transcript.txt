@@ -1,0 +1,47 @@
+=== GTD Task Processing Transcript ===
+Task Input: 下周二需要完成季度报告，很重要
+
+=== Step 1: Clarify ===
+- Task: Complete quarterly report
+- Due date: Next Tuesday
+- Priority: High (marked as "很重要" - very important)
+- Type: Project (quarterly report likely has multiple components)
+
+=== Step 2: Organize ===
+- This should go to the "Next Actions" list or "Projects" list
+- Since it has a specific deadline, it should also be on the calendar
+- Given it's "important", it should be prioritized
+
+=== Step 3: Next Actions Identification ===
+The quarterly report likely requires:
+1. Gather data from various departments/sources
+2. Analyze Q3 performance metrics
+3. Draft the report content
+4. Review and edit
+5. Format and finalize
+6. Submit
+
+=== Step 4: Metadata Extraction ===
+- Title: 完成季度报告 (Complete Quarterly Report)
+- Due: Next Tuesday
+- Priority: High
+- Context: Work/Office
+- Estimated time: Likely 4-8 hours (spread across multiple days)
+- Tags: #work #quarterly-report #deadline
+
+=== Thought Process ===
+This is a classic GTD capture scenario. The input is a natural language task description
+in Chinese with:
+- A deadline indicator (下周二 - next Tuesday)
+- A priority indicator (很重要 - very important)
+- A clear action (完成季度报告 - complete quarterly report)
+
+Without using specialized skills, I'm applying general GTD principles:
+1. Capture the raw task
+2. Clarify what it means and what's the successful outcome
+3. Identify next physical action
+4. Organize it appropriately (calendar for deadline, next actions list for steps)
+5. Review regularly given its importance
+
+Since this is a project (not a single action), the true "next action" would be
+something like "Draft outline for quarterly report" or "Email finance for Q3 numbers".

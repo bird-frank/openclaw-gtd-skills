@@ -1,0 +1,30 @@
+{
+  "expectations": [
+    {
+      "text": "English task content is properly extracted",
+      "passed": true,
+      "evidence": "Task: call John about the project proposal"
+    },
+    {
+      "text": "The time expression 'tomorrow morning' is parsed",
+      "passed": true,
+      "evidence": "Due: Tomorrow morning at 09:00 (2026-03-29)"
+    },
+    {
+      "text": "Confirmation is provided in English",
+      "passed": true,
+      "evidence": "Full English response with confirmation"
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "notes": [
+    "Good English capture",
+    "Correctly parsed 'tomorrow morning' as 09:00",
+    "Followed skill protocol properly"
+  ]
+}

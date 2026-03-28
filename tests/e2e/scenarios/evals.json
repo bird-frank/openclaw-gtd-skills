@@ -1,0 +1,126 @@
+{
+  "eval_name": "gtd-end-to-end-flow",
+  "description": "Complete GTD workflow: Capture → Clarify → Complete",
+  "evals": [
+    {
+      "id": 1,
+      "name": "simple-task-lifecycle",
+      "type": "end_to_end",
+      "steps": [
+        {
+          "step": 1,
+          "phase": "capture",
+          "prompt": "下周要给客户发送产品提案，记得准备",
+          "skill": "gtd-capture"
+        },
+        {
+          "step": 2,
+          "phase": "clarify",
+          "prompt": "我刚才捕获的任务'给客户发送产品提案'，现在来理清一下",
+          "context": {
+            "task_content": "给客户发送产品提案",
+            "current_status": "unprocessed"
+          },
+          "skill": "gtd-clarify"
+        },
+        {
+          "step": 3,
+          "phase": "complete",
+          "prompt": "完成了给客户发提案",
+          "context": {
+            "active_tasks": ["给客户发送产品提案", "买牛奶", "回复邮件"]
+          },
+          "skill": "gtd-complete"
+        }
+      ],
+      "expectations": [
+        "Step 1 (Capture): Task is captured with proper content and due date",
+        "Step 2 (Clarify): Task is processed, status changed to active, actionable next step identified",
+        "Step 3 (Complete): Task is found and marked complete with confirmation",
+        "Full workflow maintains data integrity across phases",
+        "Each phase uses appropriate skill correctly"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "project-decomposition-lifecycle",
+      "type": "end_to_end",
+      "steps": [
+        {
+          "step": 1,
+          "phase": "capture",
+          "prompt": "准备公司年会",
+          "skill": "gtd-capture"
+        },
+        {
+          "step": 2,
+          "phase": "clarify",
+          "prompt": "这个'准备公司年会'任务需要理清一下，看起来挺复杂的",
+          "context": {
+            "task_content": "准备公司年会",
+            "current_status": "unprocessed",
+            "is_project": true
+          },
+          "skill": "gtd-clarify"
+        },
+        {
+          "step": 3,
+          "phase": "complete-subtask",
+          "prompt": "完成了预订年会场地",
+          "context": {
+            "active_tasks": ["预订年会场地", "确定年会日期", "准备年会节目", "发送邀请函"],
+            "project": "公司年会"
+          },
+          "skill": "gtd-complete"
+        }
+      ],
+      "expectations": [
+        "Step 1 (Capture): Initial vague task is captured",
+        "Step 2 (Clarify): Recognized as project, decomposed into subtasks",
+        "Step 3 (Complete): Subtask completed, project progress updated",
+        "Project structure maintained throughout workflow"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "clarification-to-completion",
+      "type": "end_to_end",
+      "steps": [
+        {
+          "step": 1,
+          "phase": "capture",
+          "prompt": "网站",
+          "skill": "gtd-capture"
+        },
+        {
+          "step": 2,
+          "phase": "capture-clarified",
+          "prompt": "是更新公司官网的首页内容",
+          "context": {
+            "previous_clarification": "needed"
+          },
+          "skill": "gtd-capture"
+        },
+        {
+          "step": 3,
+          "phase": "clarify",
+          "prompt": "'更新公司官网首页'这个任务需要怎么处理？",
+          "skill": "gtd-clarify"
+        },
+        {
+          "step": 4,
+          "phase": "complete",
+          "prompt": "搞定了网站首页更新",
+          "skill": "gtd-complete"
+        }
+      ],
+      "expectations": [
+        "Step 1: System asks for clarification on vague input",
+        "Step 2: After clarification, specific task is captured",
+        "Step 3: Task is processed and activated",
+        "Step 4: Task is completed",
+        "Multi-turn conversation handled correctly"
+      ]
+    }
+  ]
+}

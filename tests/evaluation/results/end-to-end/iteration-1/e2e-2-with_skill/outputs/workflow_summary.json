@@ -1,0 +1,47 @@
+{
+  "scenario": "Project Decomposition Lifecycle",
+  "execution_date": "2026-03-28",
+  "skills_used": ["gtd-capture", "gtd-clarify", "gtd-complete"],
+  "steps": [
+    {
+      "step": 1,
+      "skill": "gtd-capture",
+      "action": "capture",
+      "user_input": "准备公司年会",
+      "task_id": "1774693447015163000",
+      "status": "completed"
+    },
+    {
+      "step": 2,
+      "skill": "gtd-clarify",
+      "action": "decompose_project",
+      "user_input": "这个'准备公司年会'任务需要理清一下，看起来挺复杂的",
+      "project_id": "proj_project_1774693465",
+      "project_name": "准备公司年会",
+      "subtasks_created": [
+        {"id": "1774693465608448000", "content": "预订年会场地"},
+        {"id": "1774693465622369000", "content": "确定年会日期"},
+        {"id": "1774693465634121000", "content": "准备年会节目"},
+        {"id": "1774693465644893000", "content": "发送邀请函"}
+      ],
+      "status": "completed"
+    },
+    {
+      "step": 3,
+      "skill": "gtd-complete",
+      "action": "complete_task",
+      "user_input": "完成了预订年会场地",
+      "completed_task_id": "1774693465608448000",
+      "completed_task_content": "预订年会场地",
+      "completion_note": "已预订希尔顿酒店宴会厅",
+      "status": "completed"
+    }
+  ],
+  "final_state": {
+    "total_tasks": 4,
+    "completed_tasks": 1,
+    "remaining_tasks": 3,
+    "projects": 1,
+    "project_progress": "1/4 subtasks completed (25%)"
+  }
+}

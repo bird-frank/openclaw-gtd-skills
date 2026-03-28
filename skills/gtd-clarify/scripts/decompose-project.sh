@@ -81,10 +81,10 @@ if [ ! -f "$TASKS_FILE" ]; then
   exit 2
 fi
 
-# Find the original task
-ORIGINAL_TASK=$(jq -c "select(.id == \"$TASK_ID\")" "$TASKS_FILE" | head -1)
+# Find the original task (convert JSONL to array, select, then get first)
+ORIGINAL_TASK=$(jq -s "map(select(.id == \"$TASK_ID\")) | .[0]" "$TASKS_FILE" 2>/dev/null)
 
-if [ -z "$ORIGINAL_TASK" ]; then
+if [ -z "$ORIGINAL_TASK" ] || [ "$ORIGINAL_TASK" = "null" ]; then
   echo '{"error": "Task not found"}' >&2
   exit 2
 fi
@@ -108,7 +108,7 @@ PROJECT_ID="proj_$NORMALIZED_NAME"
 # Check if project ID already exists and append number if needed
 COUNTER=2
 ORIGINAL_PROJECT_ID="$PROJECT_ID"
-while [ -f "$PROJECTS_FILE" ] && jq -e "select(.id == \"$PROJECT_ID\")" "$PROJECTS_FILE" > /dev/null 2>&1; do
+while [ -f "$PROJECTS_FILE" ] && jq -se "map(select(.id == \"$PROJECT_ID\")) | length > 0" "$PROJECTS_FILE" > /dev/null 2>&1; do
   PROJECT_ID="${ORIGINAL_PROJECT_ID}_${COUNTER}"
   COUNTER=$((COUNTER + 1))
 done
@@ -191,17 +191,17 @@ done
 # Mark original task as completed with note
 COMPLETION_NOTE="Decomposed into project '$PROJECT_NAME' with ${#STEP_ARRAY[@]} sub-tasks"
 
-# Update original task to completed
+# Update original task to completed (convert JSONL to array, update, then flatten back)
 TEMP_FILE=$(mktemp)
-jq --arg id "$TASK_ID" --arg note "$COMPLETION_NOTE" --argjson now "$NOW" '
-  if .id == $id then
+jq -s --arg id "$TASK_ID" --arg note "$COMPLETION_NOTE" --argjson now "$NOW" '
+  map(if .id == $id then
     .status = "completed" | 
     .completed_at = $now | 
     .completion_note = $note |
     .updated_at = $now
   else
     .
-  end
+  end) | .[]
 ' "$TASKS_FILE" > "$TEMP_FILE"
 mv "$TEMP_FILE" "$TASKS_FILE"
 

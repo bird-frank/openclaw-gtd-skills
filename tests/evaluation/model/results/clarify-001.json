@@ -1,0 +1,53 @@
+{
+  "test_id": "clarify-001",
+  "test_name": "收件箱查询",
+  "user_input": "清理收件箱",
+  "expected": {
+    "skill": "gtd-clarify",
+    "intent": "process_inbox",
+    "entities": {},
+    "tool_calls": [
+      {
+        "script": "query-inbox.sh",
+        "arguments": {
+          "status": "unprocessed"
+        }
+      }
+    ]
+  },
+  "actual": {
+    "skill": "unknown",
+    "intent": "unknown",
+    "entities": {},
+    "tool_calls": [],
+    "response_text": "",
+    "clarification_needed": false,
+    "clarification_question": ""
+  },
+  "evaluation": {
+    "intent_recognition": {
+      "score": 0,
+      "correct": false,
+      "details": "Expected: gtd-clarify, Got: unknown"
+    },
+    "entity_extraction": {
+      "score": 0,
+      "correct": 0,
+      "total": 0,
+      "details": ""
+    },
+    "tool_calling": {
+      "score": 0,
+      "correct": 0,
+      "total": 1,
+      "details": ""
+    },
+    "dialogue_management": {
+      "score": 1.0,
+      "correct": true,
+      "details": "No clarification needed, none provided"
+    },
+    "overall_score": 0.200,
+    "passed": false
+  }
+}

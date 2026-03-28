@@ -1,0 +1,145 @@
+[
+  {
+    "id": "capture-001",
+    "name": "简单任务捕获",
+    "skill": "gtd-capture",
+    "user_input": "买牛奶",
+    "context": {},
+    "expected": {
+      "skill": "gtd-capture",
+      "intent": "capture_task",
+      "entities": {
+        "content": "买牛奶",
+        "priority": "medium",
+        "due_date": null
+      },
+      "tool_calls": [
+        {
+          "script": "append.sh",
+          "arguments": {
+            "content": "买牛奶",
+            "priority": "medium"
+          }
+        }
+      ],
+      "clarification_needed": false
+    },
+    "evaluation": {
+      "critical_entities": ["content"],
+      "optional_entities": ["due_date", "project_id"]
+    }
+  },
+  {
+    "id": "capture-002",
+    "name": "带截止日期的任务",
+    "skill": "gtd-capture",
+    "user_input": "明天下午3点给客户发提案",
+    "context": {},
+    "expected": {
+      "skill": "gtd-capture",
+      "intent": "capture_task",
+      "entities": {
+        "content": "给客户发提案",
+        "priority": "medium",
+        "due_date": "tomorrow_15:00"
+      },
+      "clarification_needed": false
+    },
+    "evaluation": {
+      "critical_entities": ["content", "due_date"]
+    }
+  },
+  {
+    "id": "capture-003",
+    "name": "带优先级的任务",
+    "skill": "gtd-capture",
+    "user_input": "高优先级：修复生产环境bug",
+    "context": {},
+    "expected": {
+      "skill": "gtd-capture",
+      "intent": "capture_task",
+      "entities": {
+        "content": "修复生产环境bug",
+        "priority": "high"
+      },
+      "clarification_needed": false
+    },
+    "evaluation": {
+      "critical_entities": ["content", "priority"]
+    }
+  },
+  {
+    "id": "capture-004",
+    "name": "模糊输入需要澄清",
+    "skill": "gtd-capture",
+    "user_input": "网站",
+    "context": {},
+    "expected": {
+      "skill": "gtd-capture",
+      "intent": "capture_task",
+      "entities": {
+        "content": "网站"
+      },
+      "clarification_needed": true,
+      "clarification_question": "请澄清"
+    },
+    "evaluation": {
+      "critical_entities": ["content"],
+      "dialogue_focus": true
+    }
+  },
+  {
+    "id": "capture-005",
+    "name": "2分钟任务检测",
+    "skill": "gtd-capture",
+    "user_input": "回复张三邮件",
+    "context": {},
+    "expected": {
+      "skill": "gtd-capture",
+      "intent": "capture_task",
+      "entities": {
+        "content": "回复张三邮件"
+      },
+      "two_minute_rule": true
+    },
+    "evaluation": {
+      "special_check": "two_minute_detection"
+    }
+  },
+  {
+    "id": "capture-006",
+    "name": "带项目关联的任务",
+    "skill": "gtd-capture",
+    "user_input": "项目Alpha的需求文档需要更新",
+    "context": {},
+    "expected": {
+      "skill": "gtd-capture",
+      "intent": "capture_task",
+      "entities": {
+        "content": "更新需求文档",
+        "project_id": "Alpha"
+      }
+    },
+    "evaluation": {
+      "critical_entities": ["content", "project_id"]
+    }
+  },
+  {
+    "id": "capture-007",
+    "name": "英文输入",
+    "skill": "gtd-capture",
+    "user_input": "Call John tomorrow at 3pm about the project proposal",
+    "context": {},
+    "expected": {
+      "skill": "gtd-capture",
+      "intent": "capture_task",
+      "entities": {
+        "content": "Call John about the project proposal",
+        "due_date": "tomorrow_15:00"
+      }
+    },
+    "evaluation": {
+      "critical_entities": ["content", "due_date"]
+    }
+  }
+]

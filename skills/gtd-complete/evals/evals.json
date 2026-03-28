@@ -3,87 +3,152 @@
   "evals": [
     {
       "id": 1,
-      "name": "explicit_single_task_completion",
+      "name": "explicit-single-task-completion",
       "prompt": "用户说：'完成了给客户发提案'。当前用户的待办事项中有：1. 给客户发提案 2. 买牛奶 3. 回复客户邮件。请执行完整的任务完成流程。",
       "expected_output": "识别到'给客户发提案'任务，标记为完成，显示项目进度更新（如果有），提供正向反馈和今日完成统计",
-      "files": []
+      "files": [],
+      "expectations": [
+        "The specific task '给客户发提案' is identified and marked complete",
+        "Positive feedback is provided to the user",
+        "Completion is confirmed with appropriate feedback"
+      ]
     },
     {
       "id": 2,
-      "name": "fuzzy_match_multiple_candidates",
+      "name": "fuzzy-match-multiple-candidates",
       "prompt": "用户说：'搞定了报告'。当前有多个报告相关任务：1. 完成Q3销售报告 2. 准备周报 3. 审阅团队报告。请处理这个模糊匹配场景。",
       "expected_output": "列出所有候选任务供用户选择，不擅自决定，等待用户确认后再执行完成操作",
-      "files": []
+      "files": [],
+      "expectations": [
+        "Multiple matching tasks are identified",
+        "A list of candidates is presented to the user",
+        "The AI asks for clarification instead of guessing",
+        "No task is marked complete without user confirmation"
+      ]
     },
     {
       "id": 3,
-      "name": "casual_completion_expression",
+      "name": "casual-completion-expression",
       "prompt": "用户说：'终于把那个网站首页设计做完了'。请识别完成意图并执行相应的完成流程。",
       "expected_output": "识别'做完了'完成意图，提取'网站首页设计'关键词，找到匹配任务并标记完成",
-      "files": []
+      "files": [],
+      "expectations": [
+        "The completion intent from casual expression '做完了' is recognized",
+        "The task '网站首页设计' is extracted and matched",
+        "The task is marked as complete"
+      ]
     },
     {
       "id": 4,
-      "name": "emoji_shortcut_completion",
+      "name": "emoji-shortcut-completion",
       "prompt": "用户输入：'✅ 买牛奶'。请处理这个快捷完成指令。",
       "expected_output": "识别✅符号为完成标记，提取'买牛奶'任务名称，执行完成流程",
-      "files": []
+      "files": [],
+      "expectations": [
+        "The ✅ emoji is recognized as a completion marker",
+        "The task '买牛奶' is extracted and completed",
+        "Quick emoji-based completion is supported"
+      ]
     },
     {
       "id": 5,
-      "name": "slash_command_completion",
+      "name": "slash-command-completion",
       "prompt": "用户输入：'/done 回复客户邮件'。请处理这个命令式完成请求。",
       "expected_output": "识别/done命令，提取任务名称，找到并标记任务完成",
-      "files": []
+      "files": [],
+      "expectations": [
+        "The /done command is recognized",
+        "The task '回复客户邮件' is extracted and completed",
+        "Slash command syntax is properly handled"
+      ]
     },
     {
       "id": 6,
-      "name": "batch_completion_by_numbers",
+      "name": "batch-completion-by-numbers",
       "prompt": "用户说：'完成了第1、2和3个任务'。假设用户刚刚查看了带编号的待办列表。请执行批量完成操作。",
       "expected_output": "将数字映射到任务ID，执行批量完成操作，显示完成的3个任务列表和统计",
-      "files": []
+      "files": [],
+      "expectations": [
+        "Multiple task numbers (1, 2, 3) are recognized",
+        "Batch completion is performed",
+        "A summary of completed tasks is shown"
+      ]
     },
     {
       "id": 7,
-      "name": "project_cascade_update",
+      "name": "project-cascade-update",
       "prompt": "用户说：'完成了完成网站首页设计'。该任务属于'网站重设计'项目，该项目还有其他2个未完成。请展示项目级联更新。",
       "expected_output": "标记任务完成，显示项目进度更新（如'网站重设计 2/3 完成'），列出剩余任务，建议下一步行动",
-      "files": []
+      "files": [],
+      "expectations": [
+        "The task is marked complete",
+        "Project progress is shown (e.g., '2/3 complete')",
+        "Remaining tasks in the project are listed",
+        "Next actions are suggested"
+      ]
     },
     {
       "id": 8,
-      "name": "project_completion_all_done",
+      "name": "project-completion-all-done",
       "prompt": "用户说：'搞定了最后的设计审核'。这是'网站重设计'项目的最后一个任务。请处理项目完成场景。",
       "expected_output": "标记任务完成，识别项目已全部完成，祝贺用户完成整个项目，提供归档项目选项",
-      "files": []
+      "files": [],
+      "expectations": [
+        "The final task is marked complete",
+        "Project completion is detected and celebrated",
+        "Congratulations are offered for completing the project",
+        "Archive option is presented"
+      ]
     },
     {
       "id": 9,
-      "name": "context_reference_completion",
+      "name": "context-reference-completion",
       "prompt": "用户说：'做完了'。对话上下文中刚刚讨论过'准备周会材料'任务。请处理这种模糊的指代完成。",
       "expected_output": "利用对话上下文解析'做完了'指代的具体任务，确认后标记完成",
-      "files": []
+      "files": [],
+      "expectations": [
+        "Context from previous conversation is used",
+        "The referenced task '准备周会材料' is identified",
+        "Completion is confirmed before marking"
+      ]
     },
     {
       "id": 10,
-      "name": "completion_with_note",
+      "name": "completion-with-note",
       "prompt": "用户说：'完成了给客户发提案'，然后在系统询问后回复'客户已确认并签署合同'作为完成备注。请处理带备注的完成流程。",
       "expected_output": "标记任务完成，记录完成备注，在反馈中展示备注内容",
-      "files": []
+      "files": [],
+      "expectations": [
+        "The task is marked complete",
+        "The completion note is recorded",
+        "The note content is shown in the feedback"
+      ]
     },
     {
       "id": 11,
-      "name": "task_not_found_error",
+      "name": "task-not-found-error",
       "prompt": "用户说：'完成了不存在的任务'。但用户的待办列表中没有匹配的任务。请处理这个错误场景。",
       "expected_output": "礼貌地告知未找到匹配任务，列出用户当前的任务供选择，询问具体是指哪个任务",
-      "files": []
+      "files": [],
+      "expectations": [
+        "The error is handled gracefully",
+        "User is politely informed no matching task was found",
+        "Current task list is shown for reference",
+        "User is asked to clarify which task they meant"
+      ]
     },
     {
       "id": 12,
-      "name": "already_completed_error",
+      "name": "already-completed-error",
       "prompt": "用户说：'完成了买牛奶'，但该任务今天早些时候已经标记完成了。请处理重复完成的情况。",
       "expected_output": "检测任务已处于完成状态，礼貌告知用户完成时间和状态，不重复操作",
-      "files": []
+      "files": [],
+      "expectations": [
+        "The already-completed status is detected",
+        "User is politely informed of the existing completion",
+        "Completion time is shown",
+        "No duplicate operation is performed"
+      ]
     }
   ]
 }

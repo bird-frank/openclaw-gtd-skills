@@ -1,0 +1,49 @@
+{
+  "test_id": "capture-003",
+  "test_name": "带优先级的任务",
+  "user_input": "高优先级：修复生产环境bug",
+  "expected": {
+    "skill": "gtd-capture",
+    "intent": "capture_task",
+    "entities": {
+      "content": "修复生产环境bug",
+      "priority": "high"
+    },
+    "clarification_needed": false
+  },
+  "actual": {
+    "skill": "unknown",
+    "intent": "unknown",
+    "entities": {},
+    "tool_calls": [],
+    "response_text": "",
+    "clarification_needed": false,
+    "clarification_question": ""
+  },
+  "evaluation": {
+    "intent_recognition": {
+      "score": 0,
+      "correct": false,
+      "details": "Expected: gtd-capture, Got: unknown"
+    },
+    "entity_extraction": {
+      "score": 0,
+      "correct": 0,
+      "total": 2,
+      "details": "✗ content: expected '修复生产环境bug', got 'null'\n✗ priority: expected 'high', got 'null'\n"
+    },
+    "tool_calling": {
+      "score": 1.0,
+      "correct": 0,
+      "total": 0,
+      "details": "No tool calls expected"
+    },
+    "dialogue_management": {
+      "score": 1.0,
+      "correct": true,
+      "details": "No clarification needed, none provided"
+    },
+    "overall_score": 0.450,
+    "passed": false
+  }
+}

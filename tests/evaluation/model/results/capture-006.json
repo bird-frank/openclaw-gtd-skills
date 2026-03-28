@@ -1,0 +1,48 @@
+{
+  "test_id": "capture-006",
+  "test_name": "带项目关联的任务",
+  "user_input": "项目Alpha的需求文档需要更新",
+  "expected": {
+    "skill": "gtd-capture",
+    "intent": "capture_task",
+    "entities": {
+      "content": "更新需求文档",
+      "project_id": "Alpha"
+    }
+  },
+  "actual": {
+    "skill": "unknown",
+    "intent": "unknown",
+    "entities": {},
+    "tool_calls": [],
+    "response_text": "",
+    "clarification_needed": false,
+    "clarification_question": ""
+  },
+  "evaluation": {
+    "intent_recognition": {
+      "score": 0,
+      "correct": false,
+      "details": "Expected: gtd-capture, Got: unknown"
+    },
+    "entity_extraction": {
+      "score": 0,
+      "correct": 0,
+      "total": 2,
+      "details": "✗ content: expected '更新需求文档', got 'null'\n✗ project_id: expected 'Alpha', got 'null'\n"
+    },
+    "tool_calling": {
+      "score": 1.0,
+      "correct": 0,
+      "total": 0,
+      "details": "No tool calls expected"
+    },
+    "dialogue_management": {
+      "score": 1.0,
+      "correct": true,
+      "details": "No clarification needed, none provided"
+    },
+    "overall_score": 0.450,
+    "passed": false
+  }
+}

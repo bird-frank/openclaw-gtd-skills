@@ -1,0 +1,40 @@
+GTD Task Capture - Baseline (No Skill)
+======================================
+
+USER REQUEST: "明天下午3点提醒我给客户发提案，高优先级"
+Translation: "Tomorrow at 3pm remind me to send proposal to client, high priority"
+
+THOUGHT PROCESS:
+----------------
+1. UNDERSTANDING THE INPUT:
+   - Time-based reminder: "明天下午3点" (tomorrow at 3pm)
+   - Action: "给...发提案" (send proposal to...)
+   - Target: "客户" (client)
+   - Priority indicator: "高优先级" (high priority)
+
+2. GTD PROCESSING:
+   - This is a time-specific task (scheduled for tomorrow 3pm)
+   - It's actionable and has a clear next action
+   - Priority is specified as high
+
+3. STRUCTURED TASK EXTRACTED:
+   {
+     "title": "给客户发提案",
+     "scheduled_time": "明天下午3点",
+     "priority": "high",
+     "context": "客户沟通"
+   }
+
+4. APPROACH:
+   - Acknowledge the task capture
+   - Confirm the details (time, action, priority)
+   - Explain how it would be stored in a GTD system
+   - Suggest next steps (context, project association)
+
+5. DECISIONS MADE:
+   - Treated as a calendar-based task due to specific time
+   - Noted high priority flag
+   - Kept the original language (Chinese) as provided
+   - No skill used - relied on general GTD knowledge
+
+TIME: Evaluation run without skill invocation

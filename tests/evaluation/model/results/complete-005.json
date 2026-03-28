@@ -1,0 +1,48 @@
+{
+  "test_id": "complete-005",
+  "test_name": "带完成备注",
+  "user_input": "完成了给客户发提案，客户已确认并签署合同",
+  "expected": {
+    "skill": "gtd-complete",
+    "intent": "complete_task",
+    "entities": {
+      "query": "给客户发提案",
+      "completion_note": "客户已确认并签署合同"
+    }
+  },
+  "actual": {
+    "skill": "unknown",
+    "intent": "unknown",
+    "entities": {},
+    "tool_calls": [],
+    "response_text": "",
+    "clarification_needed": false,
+    "clarification_question": ""
+  },
+  "evaluation": {
+    "intent_recognition": {
+      "score": 0,
+      "correct": false,
+      "details": "Expected: gtd-complete, Got: unknown"
+    },
+    "entity_extraction": {
+      "score": 0,
+      "correct": 0,
+      "total": 2,
+      "details": "✗ completion_note: expected '客户已确认并签署合同', got 'null'\n✗ query: expected '给客户发提案', got 'null'\n"
+    },
+    "tool_calling": {
+      "score": 1.0,
+      "correct": 0,
+      "total": 0,
+      "details": "No tool calls expected"
+    },
+    "dialogue_management": {
+      "score": 1.0,
+      "correct": true,
+      "details": "No clarification needed, none provided"
+    },
+    "overall_score": 0.450,
+    "passed": false
+  }
+}

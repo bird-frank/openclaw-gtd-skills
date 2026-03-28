@@ -1,0 +1,52 @@
+{
+  "test_id": "clarify-005",
+  "test_name": "项目分解",
+  "user_input": "这是一个项目，需要分解",
+  "expected": {
+    "skill": "gtd-clarify",
+    "intent": "decompose_project",
+    "entities": {
+      "is_project": true,
+      "steps": [
+        "收集数据",
+        "撰写大纲",
+        "完成初稿"
+      ]
+    }
+  },
+  "actual": {
+    "skill": "unknown",
+    "intent": "unknown",
+    "entities": {},
+    "tool_calls": [],
+    "response_text": "",
+    "clarification_needed": false,
+    "clarification_question": ""
+  },
+  "evaluation": {
+    "intent_recognition": {
+      "score": 0,
+      "correct": false,
+      "details": "Expected: gtd-clarify, Got: unknown"
+    },
+    "entity_extraction": {
+      "score": 0,
+      "correct": 0,
+      "total": 2,
+      "details": "✗ is_project: expected 'true', got 'null'\n✗ steps: expected '[\n  \"收集数据\",\n  \"撰写大纲\",\n  \"完成初稿\"\n]', got 'null'\n"
+    },
+    "tool_calling": {
+      "score": 1.0,
+      "correct": 0,
+      "total": 0,
+      "details": "No tool calls expected"
+    },
+    "dialogue_management": {
+      "score": 1.0,
+      "correct": true,
+      "details": "No clarification needed, none provided"
+    },
+    "overall_score": 0.450,
+    "passed": false
+  }
+}

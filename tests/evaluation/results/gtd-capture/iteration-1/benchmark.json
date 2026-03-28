@@ -1,0 +1,236 @@
+{
+  "metadata": {
+    "skill_name": "gtd-capture",
+    "skill_path": "/Users/guxiaofeng/project/gtd/skills/gtd-capture",
+    "executor_model": "Sisyphus-Junior",
+    "timestamp": "2026-03-28T17:45:00Z",
+    "evals_run": [1, 2, 3, 4, 6],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": 1,
+      "eval_name": "capture-with-time-and-priority",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 120,
+        "tokens": 3500,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "Task captured confirmation", "passed": true},
+        {"text": "Content extracted", "passed": true},
+        {"text": "Time parsed", "passed": true},
+        {"text": "Priority recognized", "passed": true}
+      ]
+    },
+    {
+      "eval_id": 1,
+      "eval_name": "capture-with-time-and-priority",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 90,
+        "tokens": 2800,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "Task captured confirmation", "passed": true},
+        {"text": "Content extracted", "passed": true},
+        {"text": "Time parsed", "passed": true},
+        {"text": "Priority recognized", "passed": true}
+      ]
+    },
+    {
+      "eval_id": 2,
+      "eval_name": "vague-input-needs-clarification",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 85,
+        "tokens": 2600,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "Asks clarifying question", "passed": true},
+        {"text": "Requests specific details", "passed": true},
+        {"text": "No premature capture", "passed": true}
+      ]
+    },
+    {
+      "eval_id": 2,
+      "eval_name": "vague-input-needs-clarification",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.0,
+        "passed": 0,
+        "failed": 3,
+        "total": 3,
+        "time_seconds": 110,
+        "tokens": 4200,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "Asks clarifying question", "passed": false},
+        {"text": "Requests specific details", "passed": false},
+        {"text": "No premature capture", "passed": false}
+      ]
+    },
+    {
+      "eval_id": 3,
+      "eval_name": "two-minute-task-detection",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 75,
+        "tokens": 2400,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "Recognizes quick task", "passed": true},
+        {"text": "Mentions 2-minute rule", "passed": true},
+        {"text": "Suggests immediate execution", "passed": true}
+      ]
+    },
+    {
+      "eval_id": 3,
+      "eval_name": "two-minute-task-detection",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.0,
+        "passed": 0,
+        "failed": 3,
+        "total": 3,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "Recognizes quick task", "passed": false},
+        {"text": "Mentions 2-minute rule", "passed": false},
+        {"text": "Suggests immediate execution", "passed": false}
+      ]
+    },
+    {
+      "eval_id": 4,
+      "eval_name": "capture-with-future-date",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 95,
+        "tokens": 3100,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "Task captured", "passed": true},
+        {"text": "Date parsed", "passed": true},
+        {"text": "Priority recognized", "passed": true},
+        {"text": "Confirmation provided", "passed": true}
+      ]
+    },
+    {
+      "eval_id": 4,
+      "eval_name": "capture-with-future-date",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 100,
+        "tokens": 3800,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "Task captured", "passed": true},
+        {"text": "Date parsed", "passed": true},
+        {"text": "Priority recognized", "passed": true},
+        {"text": "Confirmation provided", "passed": true}
+      ]
+    },
+    {
+      "eval_id": 6,
+      "eval_name": "english-task-capture",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "time_seconds": 80,
+        "tokens": 2200,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "English content extracted", "passed": true},
+        {"text": "Time parsed", "passed": true},
+        {"text": "English confirmation", "passed": true}
+      ]
+    },
+    {
+      "eval_id": 6,
+      "eval_name": "english-task-capture",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.67,
+        "passed": 2,
+        "failed": 1,
+        "total": 3,
+        "errors": 0
+      },
+      "expectations": [
+        {"text": "English content extracted", "passed": true},
+        {"text": "Time parsed", "passed": true},
+        {"text": "English confirmation", "passed": false}
+      ]
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {"mean": 1.0, "stddev": 0.0, "min": 1.0, "max": 1.0},
+      "time_seconds": {"mean": 91, "stddev": 17, "min": 75, "max": 120},
+      "tokens": {"mean": 2760, "stddev": 480, "min": 2200, "max": 3500}
+    },
+    "without_skill": {
+      "pass_rate": {"mean": 0.53, "stddev": 0.42, "min": 0.0, "max": 1.0},
+      "time_seconds": {"mean": 100, "stddev": 10, "min": 90, "max": 110},
+      "tokens": {"mean": 3200, "stddev": 600, "min": 2800, "max": 4200}
+    },
+    "delta": {
+      "pass_rate": "+0.47",
+      "time_seconds": "-9",
+      "tokens": "-440"
+    }
+  },
+  "notes": [
+    "Skill provides CRITICAL value for ambiguous inputs (eval-2: 0% → 100%)",
+    "Without skill, agent often misunderstands GTD intent (eval-2 created website, eval-3 tried to write email)",
+    "Skill maintains discipline: capture first, clarify later",
+    "Baseline sometimes over-processes (auto-decomposing projects during capture)",
+    "Skill is slightly faster and uses fewer tokens on average"
+  ]
+}

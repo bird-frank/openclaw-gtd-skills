@@ -1,0 +1,19 @@
+✅ 已捕获任务
+
+📋 任务: 给客户发提案
+📅 时间: 明天 15:00 (2026-03-29)
+⭐ 优先级: 高
+📥 状态: 已放入收件箱
+
+这是项目的一部分吗？如果是，请告诉我项目名称，我可以帮你组织。
+
+---
+
+✅ Task Captured
+
+📋 Task: Send proposal to client
+📅 Due: Tomorrow at 15:00 (2026-03-29)
+⭐ Priority: High
+📥 Status: Added to inbox
+
+Is this part of a project? If so, let me know the project name and I can help organize it.

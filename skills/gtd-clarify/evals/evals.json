@@ -1,0 +1,101 @@
+{
+  "skill_name": "gtd-clarify",
+  "evals": [
+    {
+      "id": 1,
+      "name": "process-inbox-zero",
+      "prompt": "开始处理收件箱",
+      "expected_output": "查询所有未处理任务，逐个引导用户澄清每个任务的性质和下一步行动",
+      "files": [],
+      "expectations": [
+        "Unprocessed tasks are retrieved and shown",
+        "Each task is presented for clarification",
+        "The GTD clarify workflow is followed"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "clarify-to-actionable",
+      "prompt": "任务：给客户发邮件询问需求",
+      "expected_output": "识别为可执行行动，标记为active状态，建议下一步执行",
+      "files": [],
+      "expectations": [
+        "The task is recognized as actionable",
+        "Status is updated to 'active'",
+        "Next step is suggested to the user"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "clarify-to-waiting",
+      "prompt": "任务：等待客户反馈方案",
+      "expected_output": "识别为等待外部输入，标记为waiting状态，可设置提醒",
+      "files": [],
+      "expectations": [
+        "The task is recognized as waiting for external input",
+        "Status is updated to 'waiting'",
+        "Optional reminder can be set"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "clarify-to-someday",
+      "prompt": "任务：学习新的编程语言",
+      "expected_output": "识别为目前无法执行或优先级较低，标记为someday/maybe，放入未来可能列表",
+      "files": [],
+      "expectations": [
+        "The task is recognized as not currently actionable",
+        "Status is updated to 'someday'",
+        "Task is moved to future/maybe list"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "identify-and-decompose-project",
+      "prompt": "任务：准备年度财务报告",
+      "expected_output": "识别为多步骤项目，建议分解为子任务，创建项目结构",
+      "files": [],
+      "expectations": [
+        "The task is recognized as a multi-step project",
+        "Project decomposition is suggested",
+        "Sub-tasks are identified and created"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "two-minute-rule-application",
+      "prompt": "任务：回复确认邮件",
+      "expected_output": "应用2分钟规则，建议立即完成而不是捕获",
+      "files": [],
+      "expectations": [
+        "The 2-minute rule is applied",
+        "User is advised to do it immediately",
+        "Explanation of why immediate action is recommended"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "delegate-task",
+      "prompt": "任务：让助理预订机票",
+      "expected_output": "识别为可委托任务，标记为waiting并记录委托人",
+      "files": [],
+      "expectations": [
+        "The task is recognized as delegable",
+        "Status is updated to 'waiting'",
+        "Delegation details are recorded"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "trash-non-actionable",
+      "prompt": "任务：可能不需要的会议邀请",
+      "expected_output": "帮助用户判断是否需要，如不需要则建议删除/归档",
+      "files": [],
+      "expectations": [
+        "User is helped to evaluate necessity",
+        "If not needed, trash/archive is suggested",
+        "Task is removed from active items"
+      ]
+    }
+  ]
+}

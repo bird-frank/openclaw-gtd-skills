@@ -56,17 +56,17 @@ if [ ! -f "$PROJECTS_FILE" ]; then
   exit 2
 fi
 
-# Find the project
-PROJECT=$(jq -c "select(.id == \"$PROJECT_ID\")" "$PROJECTS_FILE" | head -1)
+# Find the project (convert JSONL to array, select, then get first)
+PROJECT=$(jq -s "map(select(.id == \"$PROJECT_ID\")) | .[0]" "$PROJECTS_FILE" 2>/dev/null)
 
-if [ -z "$PROJECT" ]; then
+if [ -z "$PROJECT" ] || [ "$PROJECT" = "null" ]; then
   echo '{"error": "Project not found"}' >&2
   exit 2
 fi
 
 # Delete the project
 TEMP_FILE=$(mktemp)
-jq "select(.id != \"$PROJECT_ID\")" "$PROJECTS_FILE" > "$TEMP_FILE" && mv "$TEMP_FILE" "$PROJECTS_FILE"
+jq -s "map(select(.id != \"$PROJECT_ID\")) | .[]" "$PROJECTS_FILE" > "$TEMP_FILE" && mv "$TEMP_FILE" "$PROJECTS_FILE"
 
 # Output result
 echo "{

@@ -1,0 +1,11 @@
+{
+  "eval_id": 4,
+  "eval_name": "capture-with-future-date-baseline",
+  "prompt": "下周二需要完成季度报告，很重要",
+  "expectations": [
+    "The task '完成季度报告' is captured",
+    "The date '下周二' is acknowledged and parsed",
+    "High importance is recognized",
+    "Confirmation is provided to the user"
+  ]
+}

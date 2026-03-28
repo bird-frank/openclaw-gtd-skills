@@ -1,0 +1,11 @@
+{
+  "eval_id": 1,
+  "eval_name": "capture-with-time-and-priority",
+  "prompt": "明天下午3点提醒我给客户发提案，高优先级",
+  "expectations": [
+    "The response confirms the task was captured",
+    "The task content '给客户发提案' is extracted and acknowledged",
+    "The time expression '明天下午3点' is parsed and acknowledged",
+    "High priority is recognized and confirmed"
+  ]
+}

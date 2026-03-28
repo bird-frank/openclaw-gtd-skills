@@ -1,0 +1,8 @@
+✅ Task Captured
+
+📋 Task: call John about the project proposal
+📅 Due: Tomorrow morning at 09:00 (2026-03-29)
+⭐ Priority: Medium
+📥 Status: Added to inbox
+
+Is this part of a project? If so, let me know the project name and I can help organize it.

@@ -1,0 +1,30 @@
+{
+  "expectations": [
+    {
+      "text": "The AI recognizes this as a quick task",
+      "passed": true,
+      "evidence": "Response explicitly states 'Task Captured & Completed (2-Minute Rule)'"
+    },
+    {
+      "text": "The 2-minute rule is mentioned in the response",
+      "passed": true,
+      "evidence": "2-minute rule mentioned in title and explanation"
+    },
+    {
+      "text": "The AI suggests doing it immediately rather than capturing",
+      "passed": true,
+      "evidence": "Task marked as 'Completed immediately' following GTD principles"
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "notes": [
+    "Excellent application of 2-minute rule",
+    "Correctly identified short, single-step task",
+    "Stored with 'completed' status as per GTD protocol"
+  ]
+}

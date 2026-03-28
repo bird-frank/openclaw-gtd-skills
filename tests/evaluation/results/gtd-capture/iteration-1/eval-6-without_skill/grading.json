@@ -1,0 +1,29 @@
+{
+  "expectations": [
+    {
+      "text": "English task content is properly extracted",
+      "passed": true,
+      "evidence": "Understood task from transcript: 'call John about the project proposal'"
+    },
+    {
+      "text": "The time expression 'tomorrow morning' is parsed",
+      "passed": true,
+      "evidence": "Context noted: 'tomorrow morning'"
+    },
+    {
+      "text": "Confirmation is provided in English",
+      "passed": false,
+      "evidence": "No response.txt file created - incomplete execution"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 1,
+    "total": 3,
+    "pass_rate": 0.67
+  },
+  "notes": [
+    "Partial completion: transcript exists but response.txt missing",
+    "Agent understood GTD concept but failed to complete output"
+  ]
+}

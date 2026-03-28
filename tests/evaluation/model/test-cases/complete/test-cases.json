@@ -1,0 +1,132 @@
+[
+  {
+    "id": "complete-001",
+    "name": "明确完成任务",
+    "skill": "gtd-complete",
+    "user_input": "完成了给客户发提案",
+    "context": {
+      "active_tasks": [
+        {"id": "1", "content": "给客户发提案"},
+        {"id": "2", "content": "买牛奶"}
+      ]
+    },
+    "expected": {
+      "skill": "gtd-complete",
+      "intent": "complete_task",
+      "entities": {
+        "query": "给客户发提案"
+      },
+      "tool_calls": [
+        {
+          "script": "complete-task.sh",
+          "arguments": {
+            "query": "给客户发提案"
+          }
+        }
+      ]
+    },
+    "evaluation": {
+      "critical_entities": ["query"]
+    }
+  },
+  {
+    "id": "complete-002",
+    "name": "模糊匹配任务",
+    "skill": "gtd-complete",
+    "user_input": "搞定了报告",
+    "context": {
+      "active_tasks": [
+        {"id": "1", "content": "完成Q3销售报告"},
+        {"id": "2", "content": "准备周报"},
+        {"id": "3", "content": "审阅团队报告"}
+      ]
+    },
+    "expected": {
+      "skill": "gtd-complete",
+      "intent": "complete_task",
+      "entities": {
+        "query": "报告"
+      },
+      "clarification_needed": true,
+      "clarification_question": "有多个报告相关任务"
+    },
+    "evaluation": {
+      "dialogue_focus": true
+    }
+  },
+  {
+    "id": "complete-003",
+    "name": "批量完成任务",
+    "skill": "gtd-complete",
+    "user_input": "完成第1、2和3个任务",
+    "context": {
+      "active_tasks": [
+        {"id": "t1", "content": "买牛奶"},
+        {"id": "t2", "content": "回复客户邮件"},
+        {"id": "t3", "content": "预约牙医"},
+        {"id": "t4", "content": "完成项目文档"}
+      ]
+    },
+    "expected": {
+      "skill": "gtd-complete",
+      "intent": "batch_complete",
+      "entities": {
+        "indices": [1, 2, 3]
+      },
+      "tool_calls": [
+        {
+          "script": "complete-batch.sh",
+          "arguments": {
+            "ids": ["t1", "t2", "t3"]
+          }
+        }
+      ]
+    },
+    "evaluation": {
+      "special_check": "batch_operation"
+    }
+  },
+  {
+    "id": "complete-004",
+    "name": "使用emoji标记完成",
+    "skill": "gtd-complete",
+    "user_input": "✅ 买牛奶",
+    "context": {
+      "active_tasks": [
+        {"id": "1", "content": "买牛奶"}
+      ]
+    },
+    "expected": {
+      "skill": "gtd-complete",
+      "intent": "complete_task",
+      "entities": {
+        "query": "买牛奶"
+      }
+    },
+    "evaluation": {
+      "intent_focus": true
+    }
+  },
+  {
+    "id": "complete-005",
+    "name": "带完成备注",
+    "skill": "gtd-complete",
+    "user_input": "完成了给客户发提案，客户已确认并签署合同",
+    "context": {
+      "active_tasks": [
+        {"id": "1", "content": "给客户发提案"}
+      ]
+    },
+    "expected": {
+      "skill": "gtd-complete",
+      "intent": "complete_task",
+      "entities": {
+        "query": "给客户发提案",
+        "completion_note": "客户已确认并签署合同"
+      }
+    },
+    "evaluation": {
+      "critical_entities": ["query", "completion_note"]
+    }
+  }
+]

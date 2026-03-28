@@ -1,0 +1,31 @@
+{
+  "test_id": "e2e-3-without_skill",
+  "test_name": "Multi-turn GTD Workflow Without Skills",
+  "scenario": "Clarification → Capture → Complete",
+  "method": "general_knowledge_only",
+  "turns": 4,
+  "workflow_completed": true,
+  "gtd_phases_covered": ["clarify", "organize", "review"],
+  "metrics": {
+    "clarification_turns": 1,
+    "capture_success": true,
+    "completion_acknowledged": true,
+    "follow_up_offered": true
+  },
+  "principles_applied": [
+    "inbox_capture",
+    "clarification_questions",
+    "two_minute_rule",
+    "project_decomposition",
+    "next_actions",
+    "review_process"
+  ],
+  "limitations_without_skills": [
+    "No direct integration with task database",
+    "Cannot actually persist tasks to system",
+    "Relies on user to manually transfer information",
+    "More verbose explanations required",
+    "Less actionable output format"
+  ],
+  "timestamp": "2025-03-28T00:00:00Z"
+}

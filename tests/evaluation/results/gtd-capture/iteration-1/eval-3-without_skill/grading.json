@@ -1,0 +1,30 @@
+{
+  "expectations": [
+    {
+      "text": "The AI recognizes this as a quick task",
+      "passed": false,
+      "evidence": "Did not recognize as quick task; instead asked for extensive email details"
+    },
+    {
+      "text": "The 2-minute rule is mentioned in the response",
+      "passed": false,
+      "evidence": "No mention of 2-minute rule or immediate execution"
+    },
+    {
+      "text": "The AI suggests doing it immediately rather than capturing",
+      "passed": false,
+      "evidence": "Provided email template and asked for more info - not a GTD capture"
+    }
+  ],
+  "summary": {
+    "passed": 0,
+    "failed": 3,
+    "total": 3,
+    "pass_rate": 0.0
+  },
+  "notes": [
+    "Without skill, agent treated this as 'help me write an email' instead of GTD capture",
+    "Requested original email content, relationship info, tone preferences - not GTD",
+    "No task was captured or stored"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "eval_id": 3,
+  "eval_name": "two-minute-task-detection-baseline",
+  "prompt": "回复张三邮件",
+  "expectations": [
+    "The AI recognizes this as a quick task",
+    "The 2-minute rule is mentioned in the response",
+    "The AI suggests doing it immediately rather than capturing"
+  ]
+}

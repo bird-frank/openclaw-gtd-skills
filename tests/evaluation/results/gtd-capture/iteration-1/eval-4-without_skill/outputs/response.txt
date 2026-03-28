@@ -1,0 +1,33 @@
+I've captured your task:
+
+**任务 (Task)**: 完成季度报告 (Complete Quarterly Report)  
+**截止日期 (Due Date)**: 下周二 (Next Tuesday)  
+**优先级 (Priority)**: 高/重要 (High/Important)
+
+---
+
+### GTD Processing Result
+
+**1. Project Definition**
+This is a **project** (multi-step outcome), not a simple task. The quarterly report requires several components.
+
+**2. Recommended Next Actions**
+- [ ] 收集各部门数据 (Gather data from departments)
+- [ ] 整理Q3绩效指标 (Organize Q3 performance metrics)
+- [ ] 起草报告大纲 (Draft report outline)
+- [ ] 撰写报告正文 (Write report content)
+- [ ] 审阅和修改 (Review and edit)
+
+**3. Organization**
+- 📅 **Calendar**: Set deadline for next Tuesday
+- 📋 **Next Actions**: Start with data gathering
+- ⭐ **Priority**: Mark as high priority given importance
+
+**4. Context Tags**
+- #工作 #季度报告 #截止日期 #重要
+
+**建议**: 由于这是重要任务且有明确截止日期，建议将其拆分为具体的下一步行动，并将第一个行动安排在明天开始。
+
+---
+
+*Processed without skill usage (baseline evaluation)*

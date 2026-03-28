@@ -78,10 +78,10 @@ if [ ! -f "$PROJECTS_FILE" ]; then
   exit 2
 fi
 
-# Find the project
-PROJECT=$(jq -c "select(.id == \"$PROJECT_ID\")" "$PROJECTS_FILE" | head -1)
+# Find the project (convert JSONL to array, select, then get first)
+PROJECT=$(jq -s "map(select(.id == \"$PROJECT_ID\")) | .[0]" "$PROJECTS_FILE" 2>/dev/null)
 
-if [ -z "$PROJECT" ]; then
+if [ -z "$PROJECT" ] || [ "$PROJECT" = "null" ]; then
   echo '{"error": "Project not found"}' >&2
   exit 2
 fi
@@ -111,19 +111,19 @@ if [ -n "$NEW_STATUS" ]; then
   UPDATE_FILTER="$UPDATE_FILTER | .status = \"$NEW_STATUS\""
 fi
 
-# Apply update
+# Apply update (convert JSONL to array, update, then flatten back)
 TEMP_FILE=$(mktemp)
-jq --arg id "$PROJECT_ID" "
-  if .id == \$id then
+jq -s --arg id "$PROJECT_ID" "
+  map(if .id == \$id then
     $UPDATE_FILTER
   else
     .
-  end
+  end) | .[]
 " "$PROJECTS_FILE" > "$TEMP_FILE"
 
 # Validate if requested
 if [ "$VALIDATE" = true ]; then
-  UPDATED_PROJECT=$(jq -c "select(.id == \"$PROJECT_ID\")" "$TEMP_FILE" | head -1)
+  UPDATED_PROJECT=$(jq -s "map(select(.id == \"$PROJECT_ID\")) | .[0]" "$TEMP_FILE" 2>/dev/null)
   if ! bash "$SCRIPT_DIR/validate.sh" project "$UPDATED_PROJECT" > /dev/null 2>&1; then
     rm "$TEMP_FILE"
     echo '{"error": "Validation failed"}' >&2
@@ -134,8 +134,8 @@ fi
 # Move temp file to actual file
 mv "$TEMP_FILE" "$PROJECTS_FILE"
 
-# Get updated project
-UPDATED_PROJECT=$(jq -c "select(.id == \"$PROJECT_ID\")" "$PROJECTS_FILE" | head -1)
+# Get updated project (convert JSONL to array, select, then get first)
+UPDATED_PROJECT=$(jq -s "map(select(.id == \"$PROJECT_ID\")) | .[0]" "$PROJECTS_FILE" 2>/dev/null)
 
 # Output result
 echo "{

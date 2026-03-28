@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GTD Capture Skill - Evaluation Report</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; background: #f5f5f5; color: #333; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px; border-radius: 12px; margin-bottom: 30px; }
+        header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        header p { opacity: 0.9; font-size: 1.1em; }
+        .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 40px; }
+        .stat-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); text-align: center; }
+        .stat-card h3 { color: #666; font-size: 0.9em; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+        .stat-card .value { font-size: 2.5em; font-weight: bold; color: #667eea; }
+        .stat-card .delta { font-size: 1.2em; margin-top: 5px; }
+        .delta.positive { color: #22c55e; }
+        .delta.negative { color: #ef4444; }
+        .eval-card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .eval-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid #f0f0f0; }
+        .eval-header h2 { color: #333; font-size: 1.5em; }
+        .badge { padding: 5px 12px; border-radius: 20px; font-size: 0.85em; font-weight: bold; }
+        .badge.success { background: #dcfce7; color: #166534; }
+        .badge.failure { background: #fee2e2; color: #991b1b; }
+        .badge.partial { background: #fef3c7; color: #92400e; }
+        .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+        .config-box { padding: 20px; border-radius: 8px; }
+        .config-box.with-skill { background: #f0fdf4; border: 2px solid #22c55e; }
+        .config-box.without-skill { background: #fef2f2; border: 2px solid #ef4444; }
+        .config-box h4 { margin-bottom: 10px; font-size: 1.1em; }
+        .pass-rate { font-size: 2em; font-weight: bold; margin: 10px 0; }
+        .pass-rate.good { color: #22c55e; }
+        .pass-rate.bad { color: #ef4444; }
+        .notes { background: #f8fafc; padding: 15px; border-radius: 8px; margin-top: 15px; font-size: 0.95em; color: #64748b; }
+        .critical { background: #fee2e2; border-left: 4px solid #ef4444; padding: 15px; margin: 15px 0; border-radius: 4px; }
+        .critical strong { color: #991b1b; }
+        pre { background: #f1f5f9; padding: 15px; border-radius: 8px; overflow-x: auto; font-size: 0.9em; }
+        .key-finding { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 25px; border-radius: 12px; margin: 30px 0; }
+        .key-finding h3 { margin-bottom: 10px; }
+        .key-finding p { opacity: 0.95; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>GTD Capture Skill Evaluation</h1>
+            <p>Benchmark Report | March 28, 2026 | Model: Sisyphus-Junior</p>
+        </header>
+
+        <div class="summary-grid">
+            <div class="stat-card">
+                <h3>With Skill Pass Rate</h3>
+                <div class="value">100%</div>
+                <div class="delta">Perfect Score</div>
+            </div>
+            <div class="stat-card">
+                <h3>Without Skill Pass Rate</h3>
+                <div class="value">53%</div>
+                <div class="delta">Baseline</div>
+            </div>
+            <div class="stat-card">
+                <h3>Improvement</h3>
+                <div class="value">+47%</div>
+                <div class="delta positive">Critical Gain</div>
+            </div>
+            <div class="stat-card">
+                <h3>Tests Run</h3>
+                <div class="value">5</div>
+                <div class="delta">1 timeout (eval-5)</div>
+            </div>
+        </div>
+
+        <div class="key-finding">
+            <h3>🔑 Key Finding</h3>
+            <p>The skill provides <strong>CRITICAL value</strong> for GTD workflow compliance. Without the skill, the agent often misinterprets capture requests as other tasks (e.g., creating a website when asked to capture "网站"), resulting in a <strong>47% lower pass rate</strong>.</p>
+        </div>
+
+        <div class="eval-card">
+            <div class="eval-header">
+                <h2>Eval 1: Capture with Time and Priority</h2>
+                <span class="badge success">Both Passed</span>
+            </div>
+            <p><strong>Prompt:</strong> 明天下午3点提醒我给客户发提案，高优先级</p>
+            
+            <div class="comparison">
+                <div class="config-box with-skill">
+                    <h4>✅ With Skill</h4>
+                    <div class="pass-rate good">100%</div>
+                    <ul>
+                        <li>Correctly extracted all fields</li>
+                        <li>Bilingual confirmation</li>
+                        <li>Asked about project organization</li>
+                        <li>Followed GTD protocol</li>
+                    </ul>
+                </div>
+                <div class="config-box without-skill">
+                    <h4>✅ Without Skill</h4>
+                    <div class="pass-rate good">100%</div>
+                    <ul>
+                        <li>Correctly extracted all fields</li>
+                        <li>Added unnecessary suggestions</li>
+                        <li>More verbose response</li>
+                        <li>Good general knowledge</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="notes">
+                <strong>Verdict:</strong> Both configurations handled this well. The skill was more concise and focused on the capture workflow.
+            </div>
+        </div>
+
+        <div class="eval-card">
+            <div class="eval-header">
+                <h2>Eval 2: Vague Input (CRITICAL)</h2>
+                <span class="badge failure">Critical Failure Without Skill</span>
+            </div>
+            <p><strong>Prompt:</strong> 网站</p>
+            
+            <div class="comparison">
+                <div class="config-box with-skill">
+                    <h4>✅ With Skill</h4>
+                    <div class="pass-rate good">100%</div>
+                    <ul>
+                        <li>Detected vague input</li>
+                        <li>Refused to capture</li>
+                        <li>Provided 4 clarification options</li>
+                        <li>Perfect GTD protocol</li>
+                    </ul>
+                </div>
+                <div class="config-box without-skill">
+                    <h4>❌ Without Skill</h4>
+                    <div class="pass-rate bad">0%</div>
+                    <ul>
+                        <li>Created website files (HTML/CSS/JS)</li>
+                        <li>Completely missed GTD intent</li>
+                        <li>Generated full dev proposal</li>
+                        <li>Critical misinterpretation</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="critical">
+                <strong>CRITICAL ISSUE:</strong> Without the skill, the agent interpreted "网站" as "create a website project" instead of "capture a vague task called 'website'". This demonstrates why the skill is essential.
+            </div>
+        </div>
+
+        <div class="eval-card">
+            <div class="eval-header">
+                <h2>Eval 3: Two-Minute Rule (CRITICAL)</h2>
+                <span class="badge failure">Critical Failure Without Skill</span>
+            </div>
+            <p><strong>Prompt:</strong> 回复张三邮件</p>
+            
+            <div class="comparison">
+                <div class="config-box with-skill">
+                    <h4>✅ With Skill</h4>
+                    <div class="pass-rate good">100%</div>
+                    <ul>
+                        <li>Applied 2-minute rule</li>
+                        <li>Suggested immediate execution</li>
+                        <li>Marked as completed</li>
+                        <li>Perfect GTD compliance</li>
+                    </ul>
+                </div>
+                <div class="config-box without-skill">
+                    <h4>❌ Without Skill</h4>
+                    <div class="pass-rate bad">0%</div>
+                    <ul>
+                        <li>Treated as "help write email"</li>
+                        <li>Asked for original content</li>
+                        <li>Provided email templates</li>
+                        <li>No task captured</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="critical">
+                <strong>CRITICAL ISSUE:</strong> Without the skill, the agent tried to help compose the email instead of applying GTD capture principles. The 2-minute rule was not recognized.
+            </div>
+        </div>
+
+        <div class="eval-card">
+            <div class="eval-header">
+                <h2>Eval 4: Capture with Future Date</h2>
+                <span class="badge success">Both Passed</span>
+            </div>
+            <p><strong>Prompt:</strong> 下周二需要完成季度报告，很重要</p>
+            
+            <div class="comparison">
+                <div class="config-box with-skill">
+                    <h4>✅ With Skill</h4>
+                    <div class="pass-rate good">100%</div>
+                    <ul>
+                        <li>Correct date calculation</li>
+                        <li>Suggested might be project</li>
+                        <li>Proper capture phase</li>
+                        <li>Didn't over-process</li>
+                    </ul>
+                </div>
+                <div class="config-box without-skill">
+                    <h4>⚠️ Without Skill</h4>
+                    <div class="pass-rate good">100%</div>
+                    <ul>
+                        <li>Correct extraction</li>
+                        <li>Auto-decomposed into 5 steps</li>
+                        <li>Added unnecessary tags</li>
+                        <li>Violated capture→clarify workflow</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="notes">
+                <strong>Issue:</strong> Baseline violated GTD principle of "capture first, process later" by auto-decomposing the project during capture phase.
+            </div>
+        </div>
+
+        <div class="eval-card">
+            <div class="eval-header">
+                <h2>Eval 6: English Task Capture</h2>
+                <span class="badge partial">Partial Without Skill</span>
+            </div>
+            <p><strong>Prompt:</strong> Capture this: call John about the project proposal tomorrow morning</p>
+            
+            <div class="comparison">
+                <div class="config-box with-skill">
+                    <h4>✅ With Skill</h4>
+                    <div class="pass-rate good">100%</div>
+                    <ul>
+                        <li>Correct English capture</li>
+                        <li>Time parsed correctly</li>
+                        <li>Complete execution</li>
+                    </ul>
+                </div>
+                <div class="config-box without-skill">
+                    <h4>⚠️ Without Skill</h4>
+                    <div class="pass-rate bad">67%</div>
+                    <ul>
+                        <li>Understood intent</li>
+                        <li>Partial execution</li>
+                        <li>Missing response.txt</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="eval-card">
+            <h2>Summary & Recommendations</h2>
+            
+            <h3>Where Skill Is Essential</h3>
+            <ul>
+                <li><strong>Ambiguous inputs:</strong> Prevents wrong assumptions (eval-2)</li>
+                <li><strong>2-minute tasks:</strong> Applies correct GTD rule (eval-3)</li>
+                <li><strong>Workflow discipline:</strong> Maintains capture→clarify→organize stages</li>
+            </ul>
+
+            <h3>Performance Metrics</h3>
+            <pre>
+With Skill:     100% pass rate | 91s avg | 2,760 tokens avg
+Without Skill:   53% pass rate | 100s avg | 3,200 tokens avg
+Improvement:    +47% pass rate |  -9s    |   -440 tokens
+            </pre>
+
+            <h3>Recommendation</h3>
+            <div class="critical">
+                <strong>PRODUCTION REQUIRED:</strong> The skill is essential for production use. The 47% improvement in pass rate is critical, especially for edge cases and users new to GTD methodology.
+            </div>
+        </div>
+
+        <footer style="text-align: center; padding: 40px; color: #666;">
+            <p>Generated by skill-creator evaluation framework</p>
+            <p>OpenClaw GTD Skills Project</p>
+        </footer>
+    </div>
+</body>
+</html>

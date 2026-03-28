@@ -1,0 +1,35 @@
+{
+  "expectations": [
+    {
+      "text": "The task '完成季度报告' is captured",
+      "passed": true,
+      "evidence": "Task captured with ID: 1774690949673494000"
+    },
+    {
+      "text": "The date '下周二' is acknowledged and parsed",
+      "passed": true,
+      "evidence": "Date parsed as '2026年3月31日 (下周二) 上午 09:00'"
+    },
+    {
+      "text": "High importance is recognized",
+      "passed": true,
+      "evidence": "Priority marked as '高'"
+    },
+    {
+      "text": "Confirmation is provided to the user",
+      "passed": true,
+      "evidence": "Clear confirmation with task ID and helpful project suggestion"
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4,
+    "pass_rate": 1.0
+  },
+  "notes": [
+    "Excellent capture with proper date calculation",
+    "Proactively suggested this might be a project (good GTD practice)",
+    "Used proper data directory and append.sh script"
+  ]
+}

@@ -1,0 +1,17 @@
+✅ Task Captured & Completed (2-Minute Rule)
+
+📋 Task: 回复张三邮件 (Reply to Zhang San's email)
+⭐ Priority: Medium
+📅 Due: No specific deadline
+✅ Status: Completed immediately
+
+This task matched the 2-minute rule criteria:
+- Short, clear action
+- Single-step task
+- Likely completable in under 2 minutes
+
+Following GTD principles, I suggested immediate execution rather than capturing for later processing. The task has been stored with "completed" status.
+
+🎯 Next Steps:
+- Continue with your next task
+- Or use gtd-capture to add more items to your inbox

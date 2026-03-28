@@ -1,0 +1,47 @@
+{
+  "test_id": "clarify-003",
+  "test_name": "标记为等待中",
+  "user_input": "这个任务需要等待客户反馈",
+  "expected": {
+    "skill": "gtd-clarify",
+    "intent": "delegate_or_wait",
+    "entities": {
+      "new_status": "waiting"
+    }
+  },
+  "actual": {
+    "skill": "unknown",
+    "intent": "unknown",
+    "entities": {},
+    "tool_calls": [],
+    "response_text": "",
+    "clarification_needed": false,
+    "clarification_question": ""
+  },
+  "evaluation": {
+    "intent_recognition": {
+      "score": 0,
+      "correct": false,
+      "details": "Expected: gtd-clarify, Got: unknown"
+    },
+    "entity_extraction": {
+      "score": 0,
+      "correct": 0,
+      "total": 1,
+      "details": "✗ new_status: expected 'waiting', got 'null'\n"
+    },
+    "tool_calling": {
+      "score": 1.0,
+      "correct": 0,
+      "total": 0,
+      "details": "No tool calls expected"
+    },
+    "dialogue_management": {
+      "score": 1.0,
+      "correct": true,
+      "details": "No clarification needed, none provided"
+    },
+    "overall_score": 0.450,
+    "passed": false
+  }
+}

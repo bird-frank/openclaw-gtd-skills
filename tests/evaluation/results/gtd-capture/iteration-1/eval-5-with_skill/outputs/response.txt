@@ -1,0 +1,17 @@
+✅ 已捕获任务
+
+📋 任务: 买牛奶
+⭐ 优先级: 中
+📥 状态: 已放入收件箱
+
+这是项目的一部分吗？如果是，请告诉我项目名称，我可以帮你组织。
+
+---
+
+✅ Task Captured
+
+📋 Task: Buy milk
+⭐ Priority: Medium
+📥 Status: Added to inbox
+
+Is this part of a project? If so, let me know the project name and I can help organize it.

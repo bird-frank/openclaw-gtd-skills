@@ -1,0 +1,36 @@
+{
+  "expectations": [
+    {
+      "text": "Step 1 (Capture): Project captured",
+      "passed": true,
+      "evidence": "Task '准备公司年会' captured, recognized as potential project"
+    },
+    {
+      "text": "Step 2 (Clarify): Project decomposed into subtasks",
+      "passed": true,
+      "evidence": "Created 8 subtasks: 确定年会预算, 预订年会场地, 制定年会流程, etc."
+    },
+    {
+      "text": "Step 3 (Complete): Subtask completed with progress tracking",
+      "passed": true,
+      "evidence": "Marked '预订年会场地' complete, updated progress to 12.5% (1/8)"
+    },
+    {
+      "text": "Project structure maintained",
+      "passed": true,
+      "evidence": "Used project_001 structure with task relationships"
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4,
+    "pass_rate": 1.0
+  },
+  "notes": [
+    "Good general GTD knowledge",
+    "Auto-generated comprehensive subtask list (8 items)",
+    "Calculated project progress percentage",
+    "No skill files used but achieved similar outcome"
+  ]
+}

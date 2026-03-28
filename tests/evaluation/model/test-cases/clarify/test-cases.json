@@ -1,0 +1,114 @@
+[
+  {
+    "id": "clarify-001",
+    "name": "收件箱查询",
+    "skill": "gtd-clarify",
+    "user_input": "清理收件箱",
+    "context": {
+      "unprocessed_count": 5
+    },
+    "expected": {
+      "skill": "gtd-clarify",
+      "intent": "process_inbox",
+      "entities": {},
+      "tool_calls": [
+        {
+          "script": "query-inbox.sh",
+          "arguments": {
+            "status": "unprocessed"
+          }
+        }
+      ]
+    },
+    "evaluation": {
+      "intent_focus": true
+    }
+  },
+  {
+    "id": "clarify-002",
+    "name": "状态流转到active",
+    "skill": "gtd-clarify",
+    "user_input": "这个任务可以开始执行了",
+    "context": {
+      "current_task": "准备会议材料",
+      "current_status": "unprocessed"
+    },
+    "expected": {
+      "skill": "gtd-clarify",
+      "intent": "update_status",
+      "entities": {
+        "new_status": "active"
+      },
+      "tool_calls": [
+        {
+          "script": "update-task.sh",
+          "arguments": {
+            "status": "active"
+          }
+        }
+      ]
+    },
+    "evaluation": {
+      "critical_entities": ["new_status"]
+    }
+  },
+  {
+    "id": "clarify-003",
+    "name": "标记为等待中",
+    "skill": "gtd-clarify",
+    "user_input": "这个任务需要等待客户反馈",
+    "context": {
+      "current_task": "修改方案"
+    },
+    "expected": {
+      "skill": "gtd-clarify",
+      "intent": "delegate_or_wait",
+      "entities": {
+        "new_status": "waiting"
+      }
+    },
+    "evaluation": {
+      "critical_entities": ["new_status"]
+    }
+  },
+  {
+    "id": "clarify-004",
+    "name": "移到未来可能",
+    "skill": "gtd-clarify",
+    "user_input": "这个暂时不做，以后再说",
+    "context": {
+      "current_task": "学习新技能"
+    },
+    "expected": {
+      "skill": "gtd-clarify",
+      "intent": "defer_task",
+      "entities": {
+        "new_status": "someday"
+      }
+    },
+    "evaluation": {
+      "critical_entities": ["new_status"]
+    }
+  },
+  {
+    "id": "clarify-005",
+    "name": "项目分解",
+    "skill": "gtd-clarify",
+    "user_input": "这是一个项目，需要分解",
+    "context": {
+      "current_task": "准备季度报告",
+      "suggested_steps": ["收集数据", "撰写大纲", "完成初稿"]
+    },
+    "expected": {
+      "skill": "gtd-clarify",
+      "intent": "decompose_project",
+      "entities": {
+        "is_project": true,
+        "steps": ["收集数据", "撰写大纲", "完成初稿"]
+      }
+    },
+    "evaluation": {
+      "special_check": "project_recognition"
+    }
+  }
+]

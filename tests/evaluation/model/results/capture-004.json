@@ -1,0 +1,49 @@
+{
+  "test_id": "capture-004",
+  "test_name": "模糊输入需要澄清",
+  "user_input": "网站",
+  "expected": {
+    "skill": "gtd-capture",
+    "intent": "capture_task",
+    "entities": {
+      "content": "网站"
+    },
+    "clarification_needed": true,
+    "clarification_question": "请澄清"
+  },
+  "actual": {
+    "skill": "unknown",
+    "intent": "unknown",
+    "entities": {},
+    "tool_calls": [],
+    "response_text": "",
+    "clarification_needed": false,
+    "clarification_question": ""
+  },
+  "evaluation": {
+    "intent_recognition": {
+      "score": 0,
+      "correct": false,
+      "details": "Expected: gtd-capture, Got: unknown"
+    },
+    "entity_extraction": {
+      "score": 0,
+      "correct": 0,
+      "total": 1,
+      "details": "✗ content: expected '网站', got 'null'\n"
+    },
+    "tool_calling": {
+      "score": 1.0,
+      "correct": 0,
+      "total": 0,
+      "details": "No tool calls expected"
+    },
+    "dialogue_management": {
+      "score": 0,
+      "correct": false,
+      "details": "Expected clarification but none provided"
+    },
+    "overall_score": 0.250,
+    "passed": false
+  }
+}

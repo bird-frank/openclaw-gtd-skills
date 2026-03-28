@@ -1,0 +1,13 @@
+{
+  "step": "capture",
+  "input": "准备公司年会",
+  "captured_item": {
+    "id": "task_001",
+    "title": "准备公司年会",
+    "type": "inbox_item",
+    "status": "captured",
+    "notes": "Captured from user input - appears to be a complex project requiring clarification",
+    "captured_at": "2026-03-28"
+  },
+  "next_action_needed": "clarification - this appears to be a multi-step project"
+}

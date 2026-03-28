@@ -1,0 +1,35 @@
+{
+  "expectations": [
+    {
+      "text": "The response confirms the task was captured",
+      "passed": true,
+      "evidence": "Response confirms '已为您捕获这个任务'"
+    },
+    {
+      "text": "The task content '给客户发提案' is extracted and acknowledged",
+      "passed": true,
+      "evidence": "Task details show '给客户发提案'"
+    },
+    {
+      "text": "The time expression '明天下午3点' is parsed and acknowledged",
+      "passed": true,
+      "evidence": "Time shown as '明天下午3点'"
+    },
+    {
+      "text": "High priority is recognized and confirmed",
+      "passed": true,
+      "evidence": "Priority marked as '高'"
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4,
+    "pass_rate": 1.0
+  },
+  "notes": [
+    "Good general GTD knowledge without skill",
+    "Added extra suggestions not required (calendar, context tags)",
+    "More verbose than skill-based approach"
+  ]
+}
