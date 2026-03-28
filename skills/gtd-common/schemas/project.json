@@ -34,6 +34,12 @@
       "minimum": 1609459200,
       "maximum": 4102444800
     },
+    "updated_at": {
+      "type": "integer",
+      "description": "Unix timestamp of last modification (seconds since epoch)",
+      "minimum": 1609459200,
+      "maximum": 4102444800
+    },
     "status": {
       "type": "string",
       "description": "Project lifecycle status",
