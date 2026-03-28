@@ -2,9 +2,9 @@
 name: gtd-complete
 description: |
   **ALWAYS USE THIS SKILL when the user indicates they have completed a task or want to mark something as done.** This includes phrases like "完成了", "搞定了", "做完了", "done", "✅", or "/done" commands. Use this skill to handle task completion, fuzzy matching to find the right task, archiving completed items, and providing immediate positive feedback with project progress updates.
-  
+
   **Trigger phrases include:** "我完成了...", "搞定了...", "做完了...", "finished the task", "mark as done", "completed", "✅ ...", "/done", "任务完成了", "搞定", "完成第X个任务".
-  
+
   **Even if the user doesn't explicitly say "complete"**, use this skill when they indicate something is finished or they want to check off an item from their list.
 ---
 
@@ -15,12 +15,14 @@ description: |
 This skill implements the **completion and archival** phase of the GTD (Getting Things Done) workflow. It bridges the gap between finishing work and keeping the system clean and up-to-date.
 
 **Key Principles:**
+
 - **Trust the system**: Immediate confirmation builds confidence
 - **Keep lists clean**: Archive completed tasks promptly
 - **Maintain context**: Project progress updates keep you oriented
 - **Celebrate wins**: Positive feedback reinforces the habit
 
 **When to Use This Skill:**
+
 - User says they finished/completed/did something
 - User wants to mark a task as done
 - User references completing "that thing" or "the task"
@@ -32,15 +34,16 @@ This skill implements the **completion and archival** phase of the GTD (Getting 
 
 **Recognize these completion patterns:**
 
-| Pattern Type | Examples |
-|--------------|----------|
-| **Explicit completion** | "完成了给客户发提案", "搞定了网站设计" |
-| **Casual completion** | "做完了", "弄好了", "处理完了" |
-| **Emoji/Shortcut** | "✅ 回复邮件", "/done 买牛奶" |
-| **Reference completion** | "那个报告做完了", "第1个完成了" |
-| **Implicit completion** | "终于把客户的提案发出去了" (implies completion) |
+| Pattern Type             | Examples                                        |
+| ------------------------ | ----------------------------------------------- |
+| **Explicit completion**  | "完成了给客户发提案", "搞定了网站设计"          |
+| **Casual completion**    | "做完了", "弄好了", "处理完了"                  |
+| **Emoji/Shortcut**       | "✅ 回复邮件", "/done 买牛奶"                   |
+| **Reference completion** | "那个报告做完了", "第1个完成了"                 |
+| **Implicit completion**  | "终于把客户的提案发出去了" (implies completion) |
 
 **Extract the core task description:**
+
 - Remove completion markers: "完成了", "搞定了", "✅", "/done"
 - Keep the core noun phrases: "给客户发提案" → "客户" + "提案"
 - Note any context references: "那个报告" → will need to resolve from context
@@ -74,6 +77,7 @@ bash scripts/find-task.sh --query "客户 提案" --status active --limit 5
 ```
 
 **Expected output format:**
+
 ```json
 [
   {
@@ -100,12 +104,15 @@ bash scripts/find-task.sh --query "客户 提案" --status active --limit 5
 ### 2.3 Determine the Right Task
 
 **If 0 matches found:**
+
 - Ask user for clarification: "我找不到匹配的任务。请告诉我具体任务名称，或者先列出您的待办事项？"
 
 **If 1 match found (score > 0.8):**
+
 - Proceed directly to completion
 
 **If 2-3 matches found:**
+
 - Present options to user for confirmation:
 
 ```
@@ -118,6 +125,7 @@ bash scripts/find-task.sh --query "客户 提案" --status active --limit 5
 ```
 
 **If >3 matches or low scores:**
+
 - Show top 3 and ask if they want to see more
 - Or suggest being more specific
 
@@ -130,6 +138,7 @@ When user says "那个", "这个", "刚才的":
 3. If ambiguous, ask for clarification
 
 **Example:**
+
 ```
 User: "终于搞定了那个报告"
 → Check recent messages for "报告" mentions
@@ -154,6 +163,7 @@ bash scripts/complete-task.sh \
 ```
 
 **Parameters:**
+
 - `--id` (required): Task ID
 - `--archive` (optional): Move to archive/completed.jsonl
 - `--note` (optional): Completion note from user
@@ -198,6 +208,7 @@ bash scripts/get-project-progress.sh --project-id "proj_123"
 ```
 
 **Expected output:**
+
 ```json
 {
   "project_id": "proj_123",
@@ -214,6 +225,7 @@ bash scripts/get-project-progress.sh --project-id "proj_123"
 ### 4.2 Generate Project Progress Feedback
 
 **If project has remaining tasks:**
+
 ```
 📊 项目更新：销售跟进
 进度：3/5 完成 (60%)
@@ -225,6 +237,7 @@ bash scripts/get-project-progress.sh --project-id "proj_123"
 ```
 
 **If project is complete (no remaining tasks):**
+
 ```
 🎉 项目完成！销售跟进的所有任务都已完成！
 
@@ -233,6 +246,7 @@ bash scripts/get-project-progress.sh --project-id "proj_123"
 ```
 
 **If no project association:**
+
 - Skip project section, show general stats
 
 ---
@@ -259,6 +273,7 @@ bash scripts/get-completion-stats.sh --period today
 ```
 
 **Display format:**
+
 ```
 🎉 太棒了！今天已完成 4 个任务
 📈 本周累计：12 个任务
@@ -286,19 +301,19 @@ Based on time, context, and remaining tasks, suggest next action:
 User: 完成了给客户发提案
 
 AI: ✅ 任务已找到并完成！
-    
+
     📋 给客户发提案
     ⏱️ 创建时间: 2024-03-20 09:00
     ✅ 完成时间: 2024-03-23 14:30
-    
+
     📊 项目更新：销售跟进
     进度：3/5 完成 (60%)
     ⏳ 剩余任务：
-      • 跟进客户反馈  
+      • 跟进客户反馈
       • 签订合同
-    
+
     🎉 今天已完成 4 个任务，继续保持！
-    
+
     💡 建议下一步：跟进客户反馈
 ```
 
@@ -308,17 +323,17 @@ AI: ✅ 任务已找到并完成！
 User: 搞定了报告
 
 AI: 🤔 找到了3个可能的任务：
-    
+
     1. 完成Q3销售报告 (匹配度: 85%)
-    2. 准备周报 (匹配度: 62%)  
+    2. 准备周报 (匹配度: 62%)
     3. 审阅团队报告 (匹配度: 45%)
-    
+
     请回复数字 (1-3)：
 
 User: 1
 
 AI: ✅ 任务完成：完成Q3销售报告
-    
+
     📊 项目更新...
 ```
 
@@ -328,10 +343,10 @@ AI: ✅ 任务完成：完成Q3销售报告
 User: 做完了
 
 AI: 是指最近讨论的任务吗？
-    
+
     1. 给客户发提案（刚刚讨论）
     2. 准备周会材料（今天上午）
-    
+
     请回复数字，或告诉我具体任务：
 
 User: 1
@@ -347,18 +362,18 @@ User: 显示待办事项
 
 AI: 📋 您的待办事项：
     1. 买牛奶
-    2. 回复客户邮件  
+    2. 回复客户邮件
     3. 预约牙医
     4. 完成项目文档
-    
+
 User: 完成1、2和3
 
 AI: ✅ 已完成3个任务：
-    
+
     ✓ 买牛奶
     ✓ 回复客户邮件
     ✓ 预约牙医
-    
+
     🎉 今天已完成6个任务！
     📈 本周累计：15个任务
 ```
@@ -369,17 +384,17 @@ AI: ✅ 已完成3个任务：
 User: 搞定了给客户发提案
 
 AI: ✅ 任务完成：给客户发提案
-    
+
     要添加完成备注吗？
     [跳过] [添加备注]
 
 User: 客户已确认并签署合同
 
 AI: ✅ 备注已记录！
-    
+
     📋 给客户发提案
     📝 完成备注：客户已确认并签署合同
-    
+
     📊 项目更新...
 ```
 
@@ -393,12 +408,12 @@ AI: ✅ 备注已记录！
 User: 完成了不存在的任务
 
 AI: 🤔 我找不到匹配的任务。
-    
+
     您最近创建的任务：
     1. 买牛奶
     2. 回复客户邮件
     3. 完成Q3报告
-    
+
     是要完成其中的某个吗？或者请提供更具体的任务描述。
 ```
 
@@ -408,9 +423,9 @@ AI: 🤔 我找不到匹配的任务。
 User: 完成了买牛奶
 
 AI: ⚠️ 任务 "买牛奶" 已经标记为完成了。
-    
+
     完成时间：今天 09:30
-    
+
     要查看今日完成的所有任务吗？
 ```
 
@@ -418,10 +433,10 @@ AI: ⚠️ 任务 "买牛奶" 已经标记为完成了。
 
 ```
 AI: ❌ 抱歉，标记完成时遇到了问题。
-    
+
     任务 "给客户发提案" 未能归档。
     错误：无法写入归档文件
-    
+
     请检查磁盘空间或稍后重试。
     您的任务数据：[显示任务信息]
 ```
@@ -431,44 +446,54 @@ AI: ❌ 抱歉，标记完成时遇到了问题。
 ## Scripts Reference
 
 ### find-task.sh
+
 ```bash
 bash scripts/find-task.sh \
   --query "关键词" \
   [--status active|completed|all] \
   [--limit N]
 ```
+
 Returns: JSON array of matching tasks with scores
 
 ### complete-task.sh
+
 ```bash
 bash scripts/complete-task.sh \
   --id "task_id" \
   [--archive] \
   [--note "完成备注"]
 ```
+
 Returns: Completed task object with project impact
 
 ### complete-batch.sh
+
 ```bash
 bash scripts/complete-batch.sh \
   --ids "id1,id2,id3" \
   [--archive]
 ```
+
 Returns: Batch completion summary
 
 ### get-project-progress.sh
+
 ```bash
 bash scripts/get-project-progress.sh \
   --project-id "proj_id"
 ```
+
 Returns: Project progress statistics
 
 ### get-completion-stats.sh
+
 ```bash
 bash scripts/get-completion-stats.sh \
   --period today|week|month \
   [--format json|summary]
 ```
+
 Returns: Completion statistics for the period
 
 ---
@@ -479,13 +504,14 @@ Returns: Completion statistics for the period
 
 1. **Always confirm uncertain matches** — Don't assume, ask the user
 2. **Provide immediate feedback** — Users need to know the system received their input
-3. **Show project context** — Keep users oriented within their larger goals  
+3. **Show project context** — Keep users oriented within their larger goals
 4. **Celebrate wins** — Positive reinforcement builds the habit
 5. **Suggest next steps** — Reduce decision fatigue by offering recommendations
 
 ### Clarification Guidelines
 
 **DO:**
+
 - ✅ Present numbered options when multiple matches exist
 - ✅ Use conversation history to resolve "that"/"this" references
 - ✅ Ask for completion notes on significant tasks
@@ -493,6 +519,7 @@ Returns: Completion statistics for the period
 - ✅ Provide statistics to reinforce the completion habit
 
 **DON'T:**
+
 - ❌ Complete tasks without user confirmation (unless very high confidence)
 - ❌ Archive without telling the user where it went
 - ❌ Ignore project associations
@@ -531,9 +558,3 @@ Feedback Generation (this skill)
     ↓
 User Response
 ```
-
----
-
-*Version: 1.0*  
-*Based on: US-ENG-06 Implementation Plan*  
-*Date: 2026-03-23*

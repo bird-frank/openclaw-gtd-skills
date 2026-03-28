@@ -47,13 +47,14 @@ REMAINING_TASKS="[]"
 NEXT_TASK=""
 
 if [ -f "$TASKS_FILE" ]; then
-  FILE_STATS=$(jq --arg pid "$PROJECT_ID" '
+  FILE_STATS=$(jq -s --arg pid "$PROJECT_ID" '
+    . |
     map(select(.project_id == $pid)) |
     {
       total: length,
-      completed: map(select(.status == "'"$STATUS_COMPLETED"'")) | length,
-      remaining: map(select(.status != "'"$STATUS_COMPLETED"'")),
-      next_task: (map(select(.status != "'"$STATUS_COMPLETED"'")) | first)
+      completed: map(select(.status == "completed")) | length,
+      remaining: map(select(.status != "completed")),
+      next_task: (map(select(.status != "completed")) | first)
     }
   ' "$TASKS_FILE" 2>/dev/null || echo '{"total":0,"completed":0,"remaining":[],"next_task":null}')
   
@@ -76,7 +77,7 @@ fi
 
 echo "{
   \"project_id\": \"$PROJECT_ID\",
-  \"project_name\": $PROJECT_NAME,
+  \"project_name\": $(echo "$PROJECT_NAME" | jq -R .),
   \"total_tasks\": $TOTAL,
   \"completed_tasks\": $COMPLETED,
   \"remaining_tasks\": $REMAINING,
