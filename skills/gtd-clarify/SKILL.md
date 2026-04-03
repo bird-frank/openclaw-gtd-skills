@@ -2,10 +2,10 @@
 name: gtd-clarify
 description: |
   **ALWAYS USE THIS SKILL when the user wants to clarify, process, or organize tasks from their GTD inbox.**
-  
+
   **Trigger phrases include:** "清理收件箱", "处理未整理任务", "inbox zero", "澄清这个任务", "分解项目", 
   "开始每日回顾", "这是什么任务", "整理收件箱", "process inbox", "clarify task", "clarify items".
-  
+
   This skill implements the **Clarify** phase of GTD (Getting Things Done). It helps users process inbox items 
   by answering "What is this? Is it actionable?" — transforming vague inputs into clear next actions, breaking 
   down multi-step projects, applying the 2-minute rule, and handling delegation/deferral.
@@ -52,7 +52,7 @@ Present 4 options for the user to classify the item:
 这是什么？
 
 1. ✅ 需要采取行动的任务
-2. 🗑️ 不需要行动的垃圾/噪音  
+2. 🗑️ 不需要行动的垃圾/噪音
 3. 📚 参考资料
 4. 📅 将来可能想做
 
@@ -61,12 +61,12 @@ Present 4 options for the user to classify the item:
 
 **Process based on selection:**
 
-| Selection | Result | Action |
-|-----------|--------|--------|
-| 1 (Actionable) | Continue to Step 2 | Proceed to actionability check |
-| 2 (Trash) | Delete task | Call `clarify-task.sh --delete` |
-| 3 (Reference) | Move to reference | Call `clarify-task.sh --to-reference` |
-| 4 (Someday) | Move to someday | Call `clarify-task.sh --status someday` |
+| Selection      | Result             | Action                                  |
+| -------------- | ------------------ | --------------------------------------- |
+| 1 (Actionable) | Continue to Step 2 | Proceed to actionability check          |
+| 2 (Trash)      | Delete task        | Call `clarify-task.sh --delete`         |
+| 3 (Reference)  | Move to reference  | Call `clarify-task.sh --to-reference`   |
+| 4 (Someday)    | Move to someday    | Call `clarify-task.sh --status someday` |
 
 ### Step 2: "Is it actionable?"
 
@@ -91,10 +91,12 @@ If the user selected "Actionable", determine if it's a single step or multi-step
 ```
 
 **If single action:**
+
 - Call `clarify-task.sh --status active`
 - Task moves to `active` status (ready to organize)
 
 **If multi-step project:**
+
 - Proceed to Step 3 (Project Decomposition)
 
 ### Step 3: Project Decomposition
@@ -107,7 +109,7 @@ When a multi-step project is detected, help the user break it down:
 Evelyn 建议分解为以下下一步行动：
 
 1. 收集Q3销售数据
-2. 整理报告大纲  
+2. 整理报告大纲
 3. 撰写报告初稿
 4. 审阅并修改
 
@@ -121,6 +123,7 @@ Evelyn 建议分解为以下下一步行动：
 **Implementation:**
 
 Call `decompose-project.sh` to:
+
 1. Create a project record
 2. Create sub-tasks for each next action
 3. Update original task to reference the project
@@ -157,11 +160,13 @@ For single actionable tasks, check if they can be done in 2 minutes:
 ```
 
 **If user chooses to do it now:**
+
 1. Guide them through execution
 2. Call `gtd-complete` skill to mark as done
 3. Provide completion feedback
 
 **If user chooses later:**
+
 - Continue with normal workflow (active status)
 
 ### Step 5: Delegate/Defer Check
@@ -180,6 +185,7 @@ For tasks that are actionable but not immediate:
 ```
 
 **Delegation:**
+
 ```bash
 bash scripts/delegate-task.sh \
   --id "1711077000123456789" \
@@ -188,6 +194,7 @@ bash scripts/delegate-task.sh \
 ```
 
 **Defer with due date:**
+
 ```bash
 bash scripts/clarify-task.sh \
   --id "1711077000123456789" \
@@ -209,11 +216,13 @@ bash scripts/query-inbox.sh --count
 ```
 
 **If empty:**
+
 ```
 🎉 收件箱已清空！没有待澄清的任务。
 ```
 
 **If has items:**
+
 ```
 📥 收件箱有 5 个待澄清任务，开始处理吗？
 
@@ -235,11 +244,12 @@ Process items one by one, showing progress:
 这是什么？
 1. 需要采取行动
 2. 垃圾/噪音
-3. 参考资料  
+3. 参考资料
 4. 将来可能想做
 ```
 
 **After each task:**
+
 - Show completion confirmation
 - Ask to continue or pause
 - Save progress if user wants to stop
@@ -338,6 +348,7 @@ bash scripts/clarify-task.sh \
 ```
 
 **Options:**
+
 - `--id <task_id>` - Task ID (required)
 - `--status <status>` - New status (active, waiting, someday, reference)
 - `--content <content>` - Updated task content
@@ -366,6 +377,7 @@ bash scripts/decompose-project.sh \
 ```
 
 **Options:**
+
 - `--task-id <id>` - Original task ID (required)
 - `--project-name <name>` - Project name (required)
 - `--steps <steps>` - Comma-separated list of steps (required)
@@ -385,6 +397,7 @@ bash scripts/delegate-task.sh \
 ```
 
 **Options:**
+
 - `--id <task_id>` - Task ID (required)
 - `--to <person>` - Person delegated to (required)
 - `--follow-up <date>` - Follow-up date (ISO 8601, optional)
@@ -427,9 +440,9 @@ AI: 📥 收件箱有 3 个待澄清任务，开始处理吗？
 
 AI: 📥 处理中 (1/3)
     ━━━━━━━━━━ 33%
-    
+
     📋 任务: "买牛奶"
-    
+
     这是什么？
     1. 需要采取行动
     2. 垃圾/噪音
@@ -463,9 +476,9 @@ AI: ✅ 任务完成！买牛奶
 
 AI: 📥 处理中 (2/3)
     ━━━━━━━━━━━━━━━━━━━ 66%
-    
+
     📋 任务: "准备季度报告"
-    
+
     ... [继续流程]
 ```
 
@@ -477,10 +490,10 @@ AI: 📥 处理中 (2/3)
 AI: 🤔 "处理"比较笼统。请选择：
 
     1. 审阅/批注报告内容
-    2. 修改/更新报告内容  
+    2. 修改/更新报告内容
     3. 提交/发送报告
     4. 其他（请具体说明）
-    
+
     另外，"那个报告"是指哪个？请补充报告名称。
 
 用户: 2, Q3销售报告
@@ -500,7 +513,7 @@ AI: 📝 检测到项目："修改Q3销售报告"
     2. 更新销售数据
     3. 调整分析和结论
     4. 发送给经理审阅
-    
+
     请确认或调整：
     1. [全部确认]
     2. [编辑步骤]
@@ -578,7 +591,7 @@ AI: 📋 任务: "这篇关于Python的文章"
 AI: ✅ 已移入参考资料库！
 
     📚 参考资料: "这篇关于Python的文章"
-    
+
     需要添加标签或分类吗？
     1. Python/技术
     2. 待读文章
@@ -595,16 +608,17 @@ AI: ✅ 标签已添加！
 
 ### Common Scenarios
 
-| Scenario | Response |
-|----------|----------|
-| No unprocessed tasks | "🎉 收件箱已清空！" |
-| Task not found | "❌ 找不到该任务，请检查ID" |
+| Scenario                  | Response                                 |
+| ------------------------- | ---------------------------------------- |
+| No unprocessed tasks      | "🎉 收件箱已清空！"                      |
+| Task not found            | "❌ 找不到该任务，请检查ID"              |
 | Invalid status transition | "❌ 无法从 [status] 转换到 [new_status]" |
-| Script failure | "❌ 操作失败，请重试或联系管理员" |
+| Script failure            | "❌ 操作失败，请重试或联系管理员"        |
 
 ### Recovery Strategies
 
 **If clarification script fails:**
+
 ```
 抱歉，保存时遇到了问题。这是您澄清后的任务：
 
@@ -615,6 +629,7 @@ AI: ✅ 标签已添加！
 ```
 
 **If user wants to stop mid-process:**
+
 ```
 好的，已保存当前进度。
 
@@ -634,7 +649,6 @@ AI: ✅ 标签已添加！
 1. **🚨 NEVER write to data files directly — ONLY use provided scripts**
    - Forbidden: `echo`, `cat`, `jq`, `>>`, shell redirection
    - Required: Always invoke `bash scripts/clarify-task.sh ...`
-   
 2. **Ask ONE question at a time** — Don't overwhelm the user
 
 3. **Provide smart defaults** — Pre-select likely options based on task content
@@ -675,36 +689,3 @@ AI: ✅ 标签已添加！
 - **gtd-organize** → Sets context, project organization (next phase)
 - **gtd-review** → Weekly review and planning
 - **gtd-common** → Shared data schemas and validation
-
----
-
-## Data Flow
-
-```
-┌─────────────────┐
-│  unprocessed    │ ← From gtd-capture
-│   (收件箱)       │
-└────────┬────────┘
-         ↓
-┌─────────────────┐
-│   gtd-clarify   │ ← This skill
-│   (本技能)       │
-└────────┬────────┘
-         ↓
-    ┌────┴────┬────────┬────────┐
-    ↓         ↓        ↓        ↓
-┌───────┐ ┌───────┐ ┌───────┐ ┌───────┐
-│ 删除   │ │参考资料│ │someday│ │active │
-│垃圾/噪音│ │       │ │未来可能│ │下一步 │
-└───────┘ └───────┘ └───────┘ └───┬───┘
-                                  ↓
-                            ┌─────────┐
-                            │waiting  │ ← Delegated
-                            │等待中   │
-                            └─────────┘
-```
-
----
-
-*Part of the GTD Task Management System*  
-*Version: 1.0*

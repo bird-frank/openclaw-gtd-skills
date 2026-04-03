@@ -159,7 +159,134 @@ Try to detect if task belongs to a known project:
    - Continue to normal storage
    - Suggest: "No problem, I'll capture it for later."
 
-## Step 3: Check for Clarification Needs (AI Responsibility)
+## Step 3: Check for Duplicates (AI Responsibility)
+
+> **⚠️ IMPORTANT: Before storing any task, you MUST check for potential duplicates.**
+
+GTD works best when the inbox contains unique items. Duplicate tasks lead to:
+- Wasted time on redundant actions
+- Confusion about what was already captured
+- Broken "Trusted System" principle
+
+### When to Check
+
+**ALWAYS check for duplicates before Step 4 (Store Data).** This is a mandatory step for every capture.
+
+### How to Check
+
+Use the `query-tasks.sh` script to search existing tasks:
+
+```bash
+# Search for similar tasks (fuzzy matching)
+bash ../gtd-common/scripts/query-tasks.sh --query "关键词" --format json
+
+# Search for exact match
+bash ../gtd-common/scripts/query-tasks.sh --query "完整任务描述" --format json
+```
+
+### Duplicate Detection Heuristics
+
+**High Similarity (likely duplicate):**
+- Exact match in `content` field
+- Same key words with same action (e.g., "买牛奶" vs "买牛奶")
+- Same project + same action
+
+**Medium Similarity (possible duplicate):**
+- Same key action with different object (e.g., "发邮件给客户" vs "发邮件给供应商")
+- Semantic overlap (e.g., "准备会议" vs "安排会议")
+
+### Duplicate Response Options
+
+If potential duplicate found:
+
+```
+⚠️ 检测到可能重复的任务：
+
+现有任务: "买牛奶"
+创建时间: 2024-03-20 10:30
+
+请选择：
+
+1. 仍然添加（这是一个新任务）
+2. 查看现有任务详情
+3. 取消此次捕获
+
+直接输入数字 (1-3) 即可 👆
+```
+
+**User selects "1":** Proceed with normal capture (user knows it's a new task)
+**User selects "2":** Show existing task details, ask "要更新这个任务还是继续添加新的？"
+**User selects "3":** Cancel capture, confirm "好的，已取消"
+
+### Exact Match Detection
+
+For exact content match (case-insensitive):
+
+```
+⚠️ 似乎已存在完全相同的任务：
+
+现有任务: "买牛奶"
+状态: active
+创建时间: 2024-03-20
+
+这可能是重复的。你想：
+
+1. 查看现有任务
+2. 仍然添加为新任务
+3. 取消
+
+直接输入数字 (1-3) 即可 👆
+```
+
+### Partial Match Detection
+
+For partial content overlap:
+
+```
+📋 找到类似的任务：
+
+现有任务: "买牛奶和面包"
+创建时间: 2024-03-20
+
+你提到的是 "买牛奶"，这与现有任务部分重叠。
+
+请选择：
+
+1. 这是一个独立的新任务，继续添加
+2. 要更新现有任务（添加牛奶到清单）
+3. 取消此次捕获
+
+直接输入数字 (1-3) 即可 👆
+```
+
+### Don't Over-Detect
+
+**Be careful NOT to over-detect duplicates:**
+
+- Different people: "联系张三" vs "联系李四" → NOT duplicate
+- Different projects: "项目A的需求文档" vs "项目B的需求文档" → NOT duplicate
+- Different times: "今天买牛奶" vs "明天买牛奶" → NOT duplicate
+- Subset is different: "完成报告" vs "完成报告并发送" → NOT duplicate (different scope)
+
+### Implementation
+
+```bash
+# Get the parsed content
+CONTENT="给客户发提案"
+
+# Query for similar tasks
+EXISTING=$(bash ../gtd-common/scripts/query-tasks.sh --query "$CONTENT" --status "active,unprocessed,clarifying" --format json)
+
+# Check if exact match exists (case-insensitive)
+EXACT_MATCH=$(echo "$EXISTING" | jq -r ".[] | select(.content | ascii_downcase == \"$CONTENT\" | ascii_downcase) | .id")
+
+if [ -n "$EXACT_MATCH" ]; then
+  # Present duplicate options to user
+  echo "Found potential duplicate..."
+fi
+```
+
+## Step 4: Check for Clarification Needs (AI Responsibility)
 
 **Vague inputs that need clarification:**
 
@@ -273,7 +400,7 @@ If clarification reveals multiple steps:
 - Option 2: Store as normal "unprocessed" task
 - Option 3: Store as "unprocessed", note potential project
 
-## Step 4: Store Data (Call Scripts)
+## Step 5: Store Data (Call Scripts)
 
 ### Storage Process
 
@@ -392,7 +519,7 @@ bash scripts/import.sh tasks.txt
 
 > **Note:** For querying and modifying tasks after capture, refer to other GTD skills (`gtd-common`, `gtd-complete`).
 
-## Step 5: Confirm to User
+## Step 6: Confirm to User
 
 Always show the parsed result in a clear, friendly format:
 
