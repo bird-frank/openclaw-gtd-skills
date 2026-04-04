@@ -8,7 +8,7 @@ set -e
 export EVAL_DIR="/tmp/gtd-skill-eval-$$"
 export GTD_DATA_DIR="$EVAL_DIR"
 # 从tests/skill-eval/framework/test-framework.sh计算项目根目录
-export PROJECT_ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+export PROJECT_ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 export SKILLS_DIR="$PROJECT_ROOT/skills"
 
 # 颜色定义

@@ -1,25 +1,27 @@
 ---
-name: gtd-clarify
+name: gtd-clarify-organize
 description: |
   **ALWAYS USE THIS SKILL when the user wants to clarify, process, or organize tasks from their GTD inbox.**
 
   **Trigger phrases include:** "清理收件箱", "处理未整理任务", "inbox zero", "澄清这个任务", "分解项目", 
-  "开始每日回顾", "这是什么任务", "整理收件箱", "process inbox", "clarify task", "clarify items".
+  "开始每日回顾", "这是什么任务", "整理收件箱", "process inbox", "clarify task", "clarify items",
+  "组织任务", "分配情境", "设置优先级", "批量处理任务", "查看项目任务", "按情境查看".
 
-  This skill implements the **Clarify** phase of GTD (Getting Things Done). It helps users process inbox items 
+  This skill implements the **Clarify + Organize** phases of GTD (Getting Things Done). It helps users process inbox items 
   by answering "What is this? Is it actionable?" — transforming vague inputs into clear next actions, breaking 
-  down multi-step projects, applying the 2-minute rule, and handling delegation/deferral.
+  down multi-step projects, applying the 2-minute rule, handling delegation/deferral, and organizing tasks 
+  with context, project association, priority, due dates, and tags.
 compatibility: |
   Requires: bash, jq, date command.
   Depends on: gtd-common (for data validation and queries)
   Data stored in: $GTD_DATA_DIR (default: ~/.openclaw/workspace/.gtd)
 ---
 
-# GTD Clarify - Processing Inbox Items
+# GTD Clarify + Organize - Processing and Organizing Inbox Items
 
 ## Overview
 
-This skill implements the **Clarify** phase of GTD (Getting Things Done). The goal is to process inbox items and answer the key question: **"What is this? Is it actionable?"**
+This skill implements the **Clarify + Organize** phases of GTD (Getting Things Done). The goal is to process inbox items and organize them effectively.
 
 **Key Principles:**
 
@@ -28,21 +30,24 @@ This skill implements the **Clarify** phase of GTD (Getting Things Done). The go
 - Support quick numeric shortcuts (1, 2, 3...)
 - Apply the 2-minute rule for quick wins
 - Transform vague inputs into clear next actions
+- Organize tasks with context, projects, priorities, and due dates
 
 **When to Use This Skill:**
 
 - User wants to process their inbox ("清理收件箱", "inbox zero")
 - User wants to clarify a specific vague task
 - User needs to break down a project into next actions
+- User wants to organize tasks (set context, project, priority)
+- User wants to batch organize multiple tasks
 - During daily/weekly review to process accumulated items
 
 ---
 
-## The Clarification Workflow
+## The Clarification + Organization Workflow
 
-For each inbox item, guide the user through these questions IN SEQUENCE (one at a time):
+For each inbox item, guide the user through these questions IN SEQUENCE:
 
-### Step 1: "What is this?"
+### Step 1: "What is this?" (Clarify)
 
 Present 4 options for the user to classify the item:
 
@@ -68,7 +73,7 @@ Present 4 options for the user to classify the item:
 | 3 (Reference)  | Move to reference  | Call `clarify-task.sh --to-reference`   |
 | 4 (Someday)    | Move to someday    | Call `clarify-task.sh --status someday` |
 
-### Step 2: "Is it actionable?"
+### Step 2: "Is it actionable?" (Clarify)
 
 If the user selected "Actionable", determine if it's a single step or multi-step:
 
@@ -93,13 +98,14 @@ If the user selected "Actionable", determine if it's a single step or multi-step
 **If single action:**
 
 - Call `clarify-task.sh --status active`
-- Task moves to `active` status (ready to organize)
+- Task moves to `active` status
+- Continue to Step 3 (Organize)
 
 **If multi-step project:**
 
-- Proceed to Step 3 (Project Decomposition)
+- Proceed to Step 2b (Project Decomposition)
 
-### Step 3: Project Decomposition
+### Step 2b: Project Decomposition (Clarify)
 
 When a multi-step project is detected, help the user break it down:
 
@@ -136,7 +142,7 @@ bash scripts/decompose-project.sh \
   --steps "收集Q3销售数据,整理报告大纲,撰写报告初稿,审阅并修改"
 ```
 
-### Step 4: 2-Minute Rule Check
+### Step 3: 2-Minute Rule Check (Clarify)
 
 For single actionable tasks, check if they can be done in 2 minutes:
 
@@ -167,22 +173,26 @@ For single actionable tasks, check if they can be done in 2 minutes:
 
 **If user chooses later:**
 
-- Continue with normal workflow (active status)
+- Continue with normal workflow (organize phase)
 
-### Step 5: Delegate/Defer Check
+### Step 4: Delegate/Defer Check (Clarify)
 
 For tasks that are actionable but not immediate:
 
 ```
 🤔 "给客户发提案" 这个任务：
 
-1. 我自己来做 — 设为 active 状态
+1. 我自己来做 — 设为 active 状态，继续组织
 2. 需要他人完成 — 标记为 waiting
 3. 特定时间才能做 — 设置 due_date
 4. 暂时不想做 — 移入 someday
 
 直接输入数字 (1-4) 即可 👆
 ```
+
+**If user chooses option 1 (Do it myself):**
+
+- Continue to Step 5 (Organize)
 
 **Delegation:**
 
@@ -200,6 +210,363 @@ bash scripts/clarify-task.sh \
   --id "1711077000123456789" \
   --status active \
   --due-date "2024-03-30T15:00:00"
+```
+
+---
+
+## Organize Phase
+
+Once a task is clarified as actionable and active, proceed to organize it.
+
+### Step 5: Context Assignment (Organize)
+
+Ask the user to assign a context (@context) to the task:
+
+```
+📍 为这个任务分配情境：
+
+1. @office — 办公室/工作时
+2. @home — 在家
+3. @coding — 编码/开发
+4. @weekend — 周末/休闲
+5. @phone — 电话/通讯
+6. @computer — 电脑工作
+7. @errands — 外出/ errands
+8. 跳过 — 不分配情境
+
+直接输入数字 (1-8) 即可 👆
+```
+
+**Smart context suggestions** based on task content:
+
+| Task Contains | Suggested Context |
+|--------------|-------------------|
+| "写代码", "开发", "编程" | @coding |
+| "买", "超市", "取快递" | @errands |
+| "邮件", "文档", "PPT" | @computer |
+| "打电话", "联系", "预约" | @phone |
+| "家里", "家务", "整理房间" | @home |
+
+**Implementation:**
+
+```bash
+# Set context for a task
+bash scripts/organize-context.sh \
+  --task-id "1711077000123456789" \
+  --context "@coding"
+
+# Remove context
+bash scripts/organize-context.sh \
+  --task-id "1711077000123456789" \
+  --remove
+```
+
+### Step 6: Project Association (Organize)
+
+Ask the user to associate the task with a project:
+
+```
+📁 关联到项目：
+
+1. 📂 proj_hkms — HKMS 项目
+2. 📂 proj_gtd — GTD 工具开发
+3. 📂 proj_website — 网站重构
+4. ➕ 创建新项目
+5. ⏭️ 暂不关联
+
+直接输入数字 (1-5) 即可 👆
+```
+
+**Smart project suggestions** based on task content:
+
+| Task Contains | Suggested Project |
+|--------------|-------------------|
+| "hkms", "HKMS" | proj_hkms |
+| "gtd", "GTD", "技能" | proj_gtd |
+| "网站", "web", "homepage" | proj_website |
+
+**Implementation:**
+
+```bash
+# Associate with existing project
+bash scripts/organize-project.sh \
+  --task-id "1711077000123456789" \
+  --project-id "proj_hkms"
+
+# Create new project and associate
+bash scripts/organize-project.sh \
+  --task-id "1711077000123456789" \
+  --create-project "新项目名称"
+
+# Remove project association
+bash scripts/organize-project.sh \
+  --task-id "1711077000123456789" \
+  --remove
+```
+
+### Step 7: Priority Setting (Organize)
+
+Ask the user to set a priority for the task:
+
+```
+⭐ 设置优先级：
+
+1. 🔥 高 — 重要且紧急
+2. 📋 中 — 一般任务（默认）
+3. ⬇️ 低 — 有空再做
+4. ⏭️ 跳过
+
+直接输入数字 (1-4) 即可 👆
+```
+
+**Default priority: medium**
+
+**Implementation:**
+
+```bash
+# Set priority
+bash scripts/organize-priority.sh \
+  --task-id "1711077000123456789" \
+  --priority "high"
+
+# Options: high, medium, low
+```
+
+### Step 8: Due Date (Organize)
+
+Ask the user to set a due date (optional):
+
+```
+📅 设置截止日期（可选）：
+
+1. 📆 今天
+2. 📆 明天
+3. 📆 本周五
+4. 📆 下周
+5. 📆 自定义日期
+6. ⏭️ 无截止日期
+
+直接输入数字 (1-6) 即可 👆
+```
+
+**Implementation:**
+
+```bash
+# Set due date
+bash scripts/organize-due-date.sh \
+  --task-id "1711077000123456789" \
+  --date "2024-03-30"
+
+# Use relative dates
+bash scripts/organize-due-date.sh \
+  --task-id "1711077000123456789" \
+  --relative "tomorrow"
+
+# Remove due date
+bash scripts/organize-due-date.sh \
+  --task-id "1711077000123456789" \
+  --remove
+```
+
+### Step 9: Tags (Organize)
+
+Ask the user to add tags (optional):
+
+```
+🏷️ 添加标签（可选，可多选）：
+
+1. 重要客户
+2. 紧急
+3. 需要研究
+4. 自定义标签
+5. 跳过
+
+直接输入数字 (1-5) 即可 👆
+```
+
+**Implementation:**
+
+```bash
+# Add tags
+bash scripts/organize-tags.sh \
+  --task-id "1711077000123456789" \
+  --add "重要客户,紧急"
+
+# Remove tags
+bash scripts/organize-tags.sh \
+  --task-id "1711077000123456789" \
+  --remove "紧急"
+```
+
+### Step 10: Confirmation
+
+Show the organized task summary:
+
+```
+✅ 任务已整理完成！
+
+📋 任务: 更新网站首页内容
+📍 情境: @coding
+📁 项目: proj_website
+⭐ 优先级: 🔥 高
+📅 截止: 2024-03-30
+🏷️ 标签: 重要客户, 紧急
+📊 状态: active
+
+继续处理下一个任务吗？
+```
+
+---
+
+## Batch Processing (Organize)
+
+For organizing multiple tasks at once:
+
+### Batch Context Assignment
+
+```
+📦 批量处理 5 个任务
+
+为以下任务统一分配情境：
+- [1] 买牛奶
+- [2] 回复邮件
+- [3] 整理书桌
+...
+
+选择情境：
+1. @home
+2. @office
+3. @computer
+4. 其他
+
+直接输入数字 (1-4) 即可 👆
+```
+
+**Implementation:**
+
+```bash
+# Batch assign context
+bash scripts/organize-batch.sh \
+  --action "set-context" \
+  --context "@home" \
+  --task-ids "id1,id2,id3"
+```
+
+### Batch Project Association
+
+```
+📦 批量关联项目
+
+以下任务关联到 proj_hkms：
+- [1] 研究CAD转换
+- [2] 调查提示词问题
+...
+
+确认？
+1. ✅ 确认关联
+2. ❌ 取消
+```
+
+**Implementation:**
+
+```bash
+# Batch assign project
+bash scripts/organize-batch.sh \
+  --action "set-project" \
+  --project-id "proj_hkms" \
+  --task-ids "id1,id2,id3"
+```
+
+### Batch Priority Setting
+
+```bash
+# Batch set priority
+bash scripts/organize-batch.sh \
+  --action "set-priority" \
+  --priority "high" \
+  --task-ids "id1,id2,id3"
+```
+
+---
+
+## List Management (Organize)
+
+View organized tasks by different dimensions:
+
+### View by Context
+
+```
+📍 @coding 任务列表：
+
+🔥 高优先级:
+  1. [id] 开发 gtd-organize 技能 (due: 2024-03-25)
+  2. [id] 研究CAD转换 (due: 2024-03-30)
+
+📋 中优先级:
+  3. [id] 重构代码 (no due date)
+
+⬇️ 低优先级:
+  4. [id] 学习新技术 (no due date)
+```
+
+**Implementation:**
+
+```bash
+# List tasks by context
+bash scripts/organize-list.sh \
+  --by-context "@coding" \
+  --status "active"
+
+# List all contexts
+bash scripts/organize-list.sh \
+  --list-contexts
+```
+
+### View by Project
+
+```
+📁 proj_hkms 任务列表：
+
+进行中:
+  1. [id] 研究CAD转换 (@coding, 🔥)
+  2. [id] 调查提示词问题 (@office, 📋)
+
+已完成:
+  3. [id] 项目启动会议 (✅ 2024-03-20)
+```
+
+**Implementation:**
+
+```bash
+# List tasks by project
+bash scripts/organize-list.sh \
+  --by-project "proj_hkms" \
+  --status "active"
+
+# List all projects
+bash scripts/organize-list.sh \
+  --list-projects
+```
+
+### View by Priority
+
+```
+🔥 高优先级任务：
+
+@coding:
+  1. [id] 开发 gtd-organize 技能 (proj: gtd, due: 2024-03-25)
+
+@office:
+  2. [id] 准备季度报告 (proj: report, due: 2024-03-28)
+```
+
+**Implementation:**
+
+```bash
+# List tasks by priority
+bash scripts/organize-list.sh \
+  --by-priority "high" \
+  --status "active"
 ```
 
 ---
@@ -256,7 +623,7 @@ Process items one by one, showing progress:
 
 ---
 
-## Single Task Clarification
+## Single Task Clarification + Organization
 
 For "澄清这个任务" commands with specific task reference:
 
@@ -267,12 +634,12 @@ For "澄清这个任务" commands with specific task reference:
 
 AI: 🤔 "网站" 这个词比较模糊。请选择最符合的选项：
 
-1. 更新网站首页内容
-2. 修复网站bug或技术问题
-3. 重新设计网站页面
-4. 其他（请描述具体内容）
+    1. 更新网站首页内容
+    2. 修复网站bug或技术问题
+    3. 重新设计网站页面
+    4. 其他（请描述具体内容）
 
-直接输入数字 (1-4) 即可 👆
+    直接输入数字 (1-4) 即可 👆
 
 用户: 1
 
@@ -284,10 +651,35 @@ AI: 明白了，你是想"更新网站首页内容"。
 
 用户: 1
 
-AI: ✅ 任务已澄清！
+AI: 📍 为这个任务分配情境：
+1. @office
+2. @coding
+3. @computer
+...
+
+用户: 2
+
+AI: 📁 关联到项目：
+1. proj_website
+2. 暂不关联
+...
+
+用户: 1
+
+AI: ⭐ 设置优先级：
+1. 🔥 高
+2. 📋 中
+3. ⬇️ 低
+
+用户: 1
+
+AI: ✅ 任务已整理完成！
 
 📋 原任务: "网站"
 🔄 澄清为: "更新网站首页内容"
+📍 情境: @coding
+📁 项目: proj_website
+⭐ 优先级: 🔥 高
 📊 状态: active
 
 继续处理下一个吗？
@@ -297,7 +689,9 @@ AI: ✅ 任务已澄清！
 
 ## Scripts Reference
 
-### query-inbox.sh
+### Clarify Scripts
+
+#### query-inbox.sh
 
 Query unprocessed tasks from the inbox.
 
@@ -315,7 +709,7 @@ bash scripts/query-inbox.sh --id <task_id>
 
 **Returns:** JSON array of unprocessed tasks or count
 
-### clarify-task.sh
+#### clarify-task.sh
 
 Main script for task clarification and status transitions.
 
@@ -325,11 +719,15 @@ bash scripts/clarify-task.sh \
   --id "1711077000123456789" \
   --status "active"
 
-# Update task with clarification
+# Update task with clarification and organize fields
 bash scripts/clarify-task.sh \
   --id "1711077000123456789" \
   --content "更新后的任务描述" \
-  --status "active"
+  --status "active" \
+  --context "@coding" \
+  --project "proj_hkms" \
+  --priority "high" \
+  --due-date "2024-03-30T15:00:00"
 
 # Move to someday
 bash scripts/clarify-task.sh \
@@ -352,12 +750,15 @@ bash scripts/clarify-task.sh \
 - `--id <task_id>` - Task ID (required)
 - `--status <status>` - New status (active, waiting, someday, reference)
 - `--content <content>` - Updated task content
-- `--project <project_id>` - Associate with project
-- `--due-date <date>` - Set due date (ISO 8601)
+- `--project <project_id>` - Associate with project (or "null" to remove)
+- `--context <context>` - Set context tag (or "null" to remove)
+- `--due-date <date>` - Set due date (ISO 8601, or "null" to remove)
+- `--priority <priority>` - Set priority (high, medium, low)
+- `--tags <tags>` - Set tags (comma-separated, or "null" to remove)
 - `--to-reference` - Move to reference storage
 - `--delete` - Delete the task
 
-### decompose-project.sh
+#### decompose-project.sh
 
 Break down a project into sub-tasks.
 
@@ -383,7 +784,7 @@ bash scripts/decompose-project.sh \
 - `--steps <steps>` - Comma-separated list of steps (required)
 - `--next-action <step>` - Which step is the next action (optional, defaults to first)
 
-### delegate-task.sh
+#### delegate-task.sh
 
 Handle task delegation.
 
@@ -403,6 +804,193 @@ bash scripts/delegate-task.sh \
 - `--follow-up <date>` - Follow-up date (ISO 8601, optional)
 - `--note <note>` - Delegation note (optional)
 
+### Organize Scripts
+
+#### organize-context.sh
+
+Set or remove context for a task.
+
+```bash
+# Set context
+bash scripts/organize-context.sh \
+  --task-id "1711077000123456789" \
+  --context "@coding"
+
+# Remove context
+bash scripts/organize-context.sh \
+  --task-id "1711077000123456789" \
+  --remove
+```
+
+**Options:**
+
+- `--task-id <id>` - Task ID (required)
+- `--context <context>` - Context to set (e.g., @office, @home)
+- `--remove` - Remove context from task
+
+#### organize-project.sh
+
+Associate task with project or create new project.
+
+```bash
+# Associate with existing project
+bash scripts/organize-project.sh \
+  --task-id "1711077000123456789" \
+  --project-id "proj_hkms"
+
+# Create new project and associate
+bash scripts/organize-project.sh \
+  --task-id "1711077000123456789" \
+  --create-project "新项目名称"
+
+# Remove project association
+bash scripts/organize-project.sh \
+  --task-id "1711077000123456789" \
+  --remove
+```
+
+**Options:**
+
+- `--task-id <id>` - Task ID (required)
+- `--project-id <id>` - Associate with existing project
+- `--create-project <name>` - Create new project with this name
+- `--remove` - Remove project association
+
+#### organize-priority.sh
+
+Set priority for a task.
+
+```bash
+bash scripts/organize-priority.sh \
+  --task-id "1711077000123456789" \
+  --priority "high"
+```
+
+**Options:**
+
+- `--task-id <id>` - Task ID (required)
+- `--priority <priority>` - Priority level: high, medium, low
+
+#### organize-due-date.sh
+
+Set or remove due date for a task.
+
+```bash
+# Set specific date
+bash scripts/organize-due-date.sh \
+  --task-id "1711077000123456789" \
+  --date "2024-03-30"
+
+# Set relative date
+bash scripts/organize-due-date.sh \
+  --task-id "1711077000123456789" \
+  --relative "tomorrow"
+
+# Remove due date
+bash scripts/organize-due-date.sh \
+  --task-id "1711077000123456789" \
+  --remove
+```
+
+**Options:**
+
+- `--task-id <id>` - Task ID (required)
+- `--date <date>` - Specific date (ISO 8601)
+- `--relative <when>` - Relative date: today, tomorrow, friday, next-week
+- `--remove` - Remove due date
+
+#### organize-tags.sh
+
+Add or remove tags for a task.
+
+```bash
+# Add tags
+bash scripts/organize-tags.sh \
+  --task-id "1711077000123456789" \
+  --add "重要客户,紧急"
+
+# Remove tags
+bash scripts/organize-tags.sh \
+  --task-id "1711077000123456789" \
+  --remove "紧急"
+```
+
+**Options:**
+
+- `--task-id <id>` - Task ID (required)
+- `--add <tags>` - Comma-separated tags to add
+- `--remove <tags>` - Comma-separated tags to remove
+
+#### organize-batch.sh
+
+Batch organize multiple tasks.
+
+```bash
+# Batch set context
+bash scripts/organize-batch.sh \
+  --action "set-context" \
+  --context "@home" \
+  --task-ids "id1,id2,id3"
+
+# Batch set project
+bash scripts/organize-batch.sh \
+  --action "set-project" \
+  --project-id "proj_hkms" \
+  --task-ids "id1,id2,id3"
+
+# Batch set priority
+bash scripts/organize-batch.sh \
+  --action "set-priority" \
+  --priority "high" \
+  --task-ids "id1,id2,id3"
+```
+
+**Options:**
+
+- `--action <action>` - Action to perform: set-context, set-project, set-priority
+- `--task-ids <ids>` - Comma-separated task IDs
+- `--context <context>` - Context for set-context action
+- `--project-id <id>` - Project ID for set-project action
+- `--priority <priority>` - Priority for set-priority action
+
+#### organize-list.sh
+
+List tasks organized by different dimensions.
+
+```bash
+# List by context
+bash scripts/organize-list.sh \
+  --by-context "@coding" \
+  --status "active"
+
+# List by project
+bash scripts/organize-list.sh \
+  --by-project "proj_hkms" \
+  --status "active"
+
+# List by priority
+bash scripts/organize-list.sh \
+  --by-priority "high" \
+  --status "active"
+
+# List all contexts
+bash scripts/organize-list.sh \
+  --list-contexts
+
+# List all projects
+bash scripts/organize-list.sh \
+  --list-projects
+```
+
+**Options:**
+
+- `--by-context <context>` - List tasks by context
+- `--by-project <project>` - List tasks by project
+- `--by-priority <priority>` - List tasks by priority
+- `--status <status>` - Filter by status (active, waiting, etc.)
+- `--list-contexts` - List all available contexts
+- `--list-projects` - List all available projects
+
 ---
 
 ## Data Schema
@@ -413,7 +1001,25 @@ bash scripts/delegate-task.sh \
 unprocessed → clarifying → active → [organize phase]
      ↓              ↓           ↓
   [delete]    [someday]    [waiting]
-  [reference]             [completed via gtd-complete]
+   [reference]             [completed via gtd-complete]
+```
+
+### Task Data Structure
+
+```json
+{
+  "id": "1711077000123456789",
+  "content": "更新网站首页内容",
+  "raw_input": "网站",
+  "status": "active",
+  "context": "@coding",
+  "project_id": "proj_website",
+  "priority": "high",
+  "due_date": "2024-03-30T15:00:00",
+  "tags": ["重要客户", "紧急"],
+  "created_at": 1711077000123456789,
+  "updated_at": 1711077000123456789
+}
 ```
 
 ### Project Creation
@@ -429,7 +1035,7 @@ When a task is decomposed into a project:
 
 ## Examples
 
-### Example 1: Inbox Zero Flow
+### Example 1: Inbox Zero Flow with Organize
 
 ```
 用户: 清理收件箱
@@ -461,14 +1067,43 @@ AI: ⏱️ 这个任务看起来2分钟就能搞定。现在做掉吗？
     1. 是的，现在就做
     2. 稍后处理
 
+用户: 2
+
+AI: 🤔 这个任务：
+    1. 我自己来做
+    2. 需要他人完成
+    3. 特定时间才能做
+    4. 暂时不想做
+
 用户: 1
 
-AI: 好的，请执行：买牛奶
-    完成后告诉我，我会标记为完成。
+AI: 📍 为这个任务分配情境：
+    1. @office
+    2. @home
+    3. @errands
+    ...
 
-用户: 完成了
+用户: 3
 
-AI: ✅ 任务完成！买牛奶
+AI: 📁 关联到项目：
+    1. 暂不关联
+    ...
+
+用户: 1
+
+AI: ⭐ 设置优先级：
+    1. 🔥 高
+    2. 📋 中
+    3. ⬇️ 低
+
+用户: 2
+
+AI: ✅ 任务已整理完成！
+
+    📋 任务: 买牛奶
+    📍 情境: @errands
+    ⭐ 优先级: 📋 中
+    📊 状态: active
 
     继续处理下一个吗？ (2/3 剩余)
 
@@ -482,7 +1117,7 @@ AI: 📥 处理中 (2/3)
     ... [继续流程]
 ```
 
-### Example 2: Vague Task Clarification
+### Example 2: Vague Task Clarification + Organize
 
 ```
 用户: 澄清 "处理一下那个报告"
@@ -528,78 +1163,70 @@ AI: ✅ 项目已创建！
       2. 更新销售数据 (active)
       3. 调整分析和结论 (active)
       4. 发送给经理审阅 (active)
-```
 
-### Example 3: Delegation Flow
-
-```
-用户: 澄清 "等待客户反馈"
-
-AI: 📋 任务: "等待客户反馈"
-
-    这是什么？
-    1. 需要采取行动
-    2. 垃圾/噪音
-    3. 参考资料
-    4. 将来可能想做
+AI: 📍 为项目任务分配情境：
+    1. @office
+    2. @computer
+    ...
 
 用户: 1
 
-AI: 这是一个：
-    1. 单步行动
-    2. 多步骤项目
+AI: ✅ 项目任务已组织完成！
+```
+
+### Example 3: Batch Organize
+
+```
+用户: 批量组织这3个任务：买牛奶、取快递、买菜
+
+AI: 📦 批量处理 3 个任务
+
+    为以下任务统一分配情境：
+    - [1] 买牛奶
+    - [2] 取快递
+    - [3] 买菜
+
+    选择情境：
+    1. @errands
+    2. @home
+    3. 其他
 
 用户: 1
 
-AI: 🤔 这个任务：
-    1. 我自己来做
-    2. 需要他人完成 — 标记为 waiting
-    3. 特定时间才能做 — 设置 due_date
-    4. 暂时不想做 — 移入 someday
+AI: ✅ 已批量分配情境 @errands 给 3 个任务！
 
-用户: 2
-
-AI: 请提供委托信息：
-
-    委托给谁？ 张三
-    期望何时跟进？ 2024-03-25
-    备注？ 等待客户对提案的反馈
-
-AI: ✅ 任务已委托！
-
-    📋 任务: 等待客户反馈
-    👤 委托给: 张三
-    ⏰ 跟进时间: 2024-03-25
-    ⏳ 状态: waiting
-```
-
-### Example 4: Reference Material
-
-```
-用户: 澄清 "这篇关于Python的文章"
-
-AI: 📋 任务: "这篇关于Python的文章"
-
-    这是什么？
-    1. 需要采取行动
-    2. 垃圾/噪音
-    3. 参考资料
-    4. 将来可能想做
+    是否继续批量设置其他属性？
+    1. 设置优先级
+    2. 关联项目
+    3. 完成
 
 用户: 3
 
-AI: ✅ 已移入参考资料库！
+AI: ✅ 批量组织完成！
+```
 
-    📚 参考资料: "这篇关于Python的文章"
+### Example 4: List by Context
 
-    需要添加标签或分类吗？
-    1. Python/技术
-    2. 待读文章
-    3. 不需要标签
+```
+用户: 查看 @coding 的任务
 
-用户: 1
+AI: 📍 @coding 任务列表：
 
-AI: ✅ 标签已添加！
+    🔥 高优先级:
+      1. [id1] 开发 gtd-clarify-organize 技能
+         项目: proj_gtd | 截止: 2024-03-25
+      2. [id2] 修复生产环境bug
+         项目: proj_website | 截止: 2024-03-24
+
+    📋 中优先级:
+      3. [id3] 重构用户认证模块
+         项目: proj_hkms | 标签: 技术债务
+
+    ⬇️ 低优先级:
+      4. [id4] 学习Rust编程
+         标签: 自我提升
+
+    共 4 个任务
 ```
 
 ---
@@ -613,6 +1240,8 @@ AI: ✅ 标签已添加！
 | No unprocessed tasks      | "🎉 收件箱已清空！"                      |
 | Task not found            | "❌ 找不到该任务，请检查ID"              |
 | Invalid status transition | "❌ 无法从 [status] 转换到 [new_status]" |
+| Invalid context           | "❌ 无效的情境标签"                      |
+| Invalid project           | "❌ 项目不存在"                          |
 | Script failure            | "❌ 操作失败，请重试或联系管理员"        |
 
 ### Recovery Strategies
@@ -661,17 +1290,21 @@ AI: ✅ 标签已添加！
 
 7. **Apply 2-minute rule** — Suggest immediate execution for quick tasks
 
-### Clarification Guidelines
+8. **Suggest smart context/project** — Use heuristics to recommend based on task content
+
+### Clarification + Organization Guidelines
 
 **DO:**
 
 - ✅ Ask one question at a time
 - ✅ Provide 3-4 specific, actionable options
-- ✅ Include a catch-all "other" option
+- ✅ Include a catch-all "other" or "skip" option
 - ✅ Use clear, descriptive language
 - ✅ Show progress for batch operations
 - ✅ Allow exit at any time with progress saved
 - ✅ Apply 2-minute rule when appropriate
+- ✅ Suggest smart context/project based on task content
+- ✅ Organize tasks immediately after clarifying
 
 **DON'T:**
 
@@ -679,6 +1312,7 @@ AI: ✅ 标签已添加！
 - ❌ Assume the user wants to delete something
 - ❌ Force decomposition — let user choose
 - ❌ Over-automate — GTD is the user's system
+- ❌ Skip the organize phase after clarify
 
 ---
 
@@ -686,6 +1320,5 @@ AI: ✅ 标签已添加！
 
 - **gtd-capture** → Creates tasks (feeds into this skill's inbox)
 - **gtd-complete** → Marks tasks as done (for 2-minute tasks)
-- **gtd-organize** → Sets context, project organization (next phase)
 - **gtd-review** → Weekly review and planning
 - **gtd-common** → Shared data schemas and validation

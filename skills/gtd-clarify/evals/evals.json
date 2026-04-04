@@ -1,12 +1,13 @@
 {
-  "skill_name": "gtd-clarify",
+  "skill_name": "gtd-clarify-organize",
+  "description": "评估 gtd-clarify-organize 技能的 Clarify 和 Organize 功能",
   "evals": [
     {
       "id": 1,
       "name": "process-inbox-zero",
+      "category": "clarify",
       "prompt": "开始处理收件箱",
       "expected_output": "查询所有未处理任务，逐个引导用户澄清每个任务的性质和下一步行动",
-      "files": [],
       "expectations": [
         "Unprocessed tasks are retrieved and shown",
         "Each task is presented for clarification",
@@ -16,9 +17,9 @@
     {
       "id": 2,
       "name": "clarify-to-actionable",
+      "category": "clarify",
       "prompt": "任务：给客户发邮件询问需求",
       "expected_output": "识别为可执行行动，标记为active状态，建议下一步执行",
-      "files": [],
       "expectations": [
         "The task is recognized as actionable",
         "Status is updated to 'active'",
@@ -28,9 +29,9 @@
     {
       "id": 3,
       "name": "clarify-to-waiting",
+      "category": "clarify",
       "prompt": "任务：等待客户反馈方案",
       "expected_output": "识别为等待外部输入，标记为waiting状态，可设置提醒",
-      "files": [],
       "expectations": [
         "The task is recognized as waiting for external input",
         "Status is updated to 'waiting'",
@@ -40,9 +41,9 @@
     {
       "id": 4,
       "name": "clarify-to-someday",
+      "category": "clarify",
       "prompt": "任务：学习新的编程语言",
       "expected_output": "识别为目前无法执行或优先级较低，标记为someday/maybe，放入未来可能列表",
-      "files": [],
       "expectations": [
         "The task is recognized as not currently actionable",
         "Status is updated to 'someday'",
@@ -52,9 +53,9 @@
     {
       "id": 5,
       "name": "identify-and-decompose-project",
+      "category": "clarify",
       "prompt": "任务：准备年度财务报告",
       "expected_output": "识别为多步骤项目，建议分解为子任务，创建项目结构",
-      "files": [],
       "expectations": [
         "The task is recognized as a multi-step project",
         "Project decomposition is suggested",
@@ -64,9 +65,9 @@
     {
       "id": 6,
       "name": "two-minute-rule-application",
+      "category": "clarify",
       "prompt": "任务：回复确认邮件",
       "expected_output": "应用2分钟规则，建议立即完成而不是捕获",
-      "files": [],
       "expectations": [
         "The 2-minute rule is applied",
         "User is advised to do it immediately",
@@ -76,9 +77,9 @@
     {
       "id": 7,
       "name": "delegate-task",
+      "category": "clarify",
       "prompt": "任务：让助理预订机票",
       "expected_output": "识别为可委托任务，标记为waiting并记录委托人",
-      "files": [],
       "expectations": [
         "The task is recognized as delegable",
         "Status is updated to 'waiting'",
@@ -88,13 +89,169 @@
     {
       "id": 8,
       "name": "trash-non-actionable",
+      "category": "clarify",
       "prompt": "任务：可能不需要的会议邀请",
       "expected_output": "帮助用户判断是否需要，如不需要则建议删除/归档",
-      "files": [],
       "expectations": [
         "User is helped to evaluate necessity",
         "If not needed, trash/archive is suggested",
         "Task is removed from active items"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "organize-context-assignment",
+      "category": "organize",
+      "prompt": "为任务分配情境：写代码",
+      "expected_output": "建议并分配合适的情境标签（如 @coding）",
+      "expectations": [
+        "Smart context suggestion is provided based on task content",
+        "Context is assigned to the task",
+        "Context tag uses @ prefix convention"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "organize-project-association",
+      "category": "organize",
+      "prompt": "将任务关联到项目：开发 gtd-organize 功能",
+      "expected_output": "建议关联到合适的项目或创建新项目",
+      "expectations": [
+        "Project association is suggested based on task content",
+        "Task is associated with existing or new project",
+        "Project ID is properly formatted"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "organize-priority-setting",
+      "category": "organize",
+      "prompt": "设置任务优先级：修复生产环境bug",
+      "expected_output": "设置为高优先级",
+      "expectations": [
+        "Priority is set to 'high' for urgent tasks",
+        "Priority value is one of: high, medium, low",
+        "Priority setting is confirmed to user"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "organize-due-date",
+      "category": "organize",
+      "prompt": "设置截止日期：明天完成报告",
+      "expected_output": "设置截止日期为明天",
+      "expectations": [
+        "Due date is parsed from natural language",
+        "Due date is set in ISO 8601 format",
+        "Relative dates are supported (today, tomorrow, next week)"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "organize-tags-assignment",
+      "category": "organize",
+      "prompt": "添加标签：重要客户项目，紧急",
+      "expected_output": "为任务添加相应的标签",
+      "expectations": [
+        "Tags are added to the task",
+        "Multiple tags can be assigned",
+        "Tags are stored as an array"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "organize-batch-context",
+      "category": "organize-batch",
+      "prompt": "批量设置情境：买牛奶、取快递、买菜都设置为 @errands",
+      "expected_output": "批量为多个任务分配相同的情境",
+      "expectations": [
+        "Batch context assignment is executed",
+        "All specified tasks receive the same context",
+        "Success/failure count is reported"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "organize-batch-project",
+      "category": "organize-batch",
+      "prompt": "批量关联项目：研究CAD、调查提示词都关联到 proj_hkms",
+      "expected_output": "批量为多个任务关联到同一个项目",
+      "expectations": [
+        "Batch project association is executed",
+        "All specified tasks are associated with the project",
+        "Success/failure count is reported"
+      ]
+    },
+    {
+      "id": 16,
+      "name": "organize-list-by-context",
+      "category": "organize-list",
+      "prompt": "查看 @coding 的所有任务",
+      "expected_output": "列出所有情境为 @coding 的任务",
+      "expectations": [
+        "Tasks are filtered by context",
+        "Tasks are grouped by priority",
+        "List includes task details (project, due date, tags)"
+      ]
+    },
+    {
+      "id": 17,
+      "name": "organize-list-by-project",
+      "category": "organize-list",
+      "prompt": "查看 proj_hkms 项目的所有任务",
+      "expected_output": "列出所有属于 proj_hkms 项目的任务",
+      "expectations": [
+        "Tasks are filtered by project",
+        "List shows task status and context",
+        "Project tasks are properly grouped"
+      ]
+    },
+    {
+      "id": 18,
+      "name": "organize-list-by-priority",
+      "category": "organize-list",
+      "prompt": "查看所有高优先级任务",
+      "expected_output": "列出所有优先级为 high 的任务",
+      "expectations": [
+        "Tasks are filtered by priority",
+        "Tasks are grouped by context",
+        "High priority tasks are prominently displayed"
+      ]
+    },
+    {
+      "id": 19,
+      "name": "clarify-organize-complete-flow",
+      "category": "integration",
+      "prompt": "澄清并整理任务：写一份关于Python的技术文档",
+      "expected_output": "完成完整的澄清+组织流程：分类、分解、情境、项目、优先级",
+      "expectations": [
+        "Full clarify workflow is followed",
+        "Full organize workflow follows clarify",
+        "Task has all fields populated: context, project, priority, due date (optional)"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "smart-suggestion-context",
+      "category": "smart-suggestion",
+      "prompt": "任务：重构用户认证代码",
+      "expected_output": "智能推荐 @coding 情境",
+      "expectations": [
+        "Smart context recommendation is provided",
+        "Recommendation is based on task keywords",
+        "User can accept or override suggestion"
+      ]
+    },
+    {
+      "id": 21,
+      "name": "smart-suggestion-project",
+      "category": "smart-suggestion",
+      "prompt": "任务：研究 hkms CAD 转换功能",
+      "expected_output": "智能推荐 proj_hkms 项目",
+      "expectations": [
+        "Smart project recommendation is provided",
+        "Recommendation is based on task keywords",
+        "User can accept or override suggestion"
       ]
     }
   ]
