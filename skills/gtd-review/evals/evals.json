@@ -1,0 +1,23 @@
+{
+  "skill_name": "gtd-review",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "开始周回顾",
+      "expected_output": "A complete weekly review report in Chinese with inbox status, project health, weekly stats, context distribution, smart suggestions, and a review checklist. Should use icons and formatted sections.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "检查 GTD 系统健康状况",
+      "expected_output": "A system health summary showing inbox status, project health overview, and any issues that need attention. Should be concise but informative.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "weekly review",
+      "expected_output": "A weekly review report. Can be in English or bilingual. Should include completion stats, project progress, and next-week priorities.",
+      "files": []
+    }
+  ]
+}
