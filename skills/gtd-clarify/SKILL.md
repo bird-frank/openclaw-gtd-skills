@@ -218,189 +218,66 @@ bash scripts/clarify-task.sh \
 
 Once a task is clarified as actionable and active, proceed to organize it.
 
-### Step 5: Context Assignment (Organize)
+### Step 5: Smart Defaults + One-Shot Confirmation (Organize)
 
-Ask the user to assign a context (@context) to the task:
+Instead of asking one field at a time, the AI should analyze the task and provide smart defaults for **all organize fields at once**. The user can confirm everything in one step, or choose to modify specific fields.
+
+**Present the suggested organization like this:**
 
 ```
-📍 为这个任务分配情境：
+📋 任务: 更新网站首页内容
 
-1. @office — 办公室/工作时
-2. @home — 在家
-3. @coding — 编码/开发
-4. @weekend — 周末/休闲
-5. @phone — 电话/通讯
-6. @computer — 电脑工作
-7. @errands — 外出/ errands
-8. 跳过 — 不分配情境
+Evelyn 建议如下组织方式：
 
-直接输入数字 (1-8) 即可 👆
+📍 情境: @coding     （基于"网站/开发"内容智能推荐）
+📁 项目: proj_website （基于"网站"内容智能推荐）
+⭐ 优先级: 📋 中       （默认）
+📅 截止: 无
+🏷️ 标签: 无
+
+请选择：
+1. ✅ 全部确认，按建议保存
+2. ✏️ 修改部分字段
+3. ⏭️ 跳过组织，保持现状
+
+直接输入数字 (1-3) 即可 👆
 ```
 
-**Smart context suggestions** based on task content:
+**Smart suggestion heuristics:**
 
-| Task Contains | Suggested Context |
-|--------------|-------------------|
-| "写代码", "开发", "编程" | @coding |
-| "买", "超市", "取快递" | @errands |
-| "邮件", "文档", "PPT" | @computer |
-| "打电话", "联系", "预约" | @phone |
-| "家里", "家务", "整理房间" | @home |
+| Task Contains | Suggested Context | Suggested Project |
+|--------------|-------------------|-------------------|
+| "写代码", "开发", "编程" | @coding | proj_gtd (if GTD相关) |
+| "买", "超市", "取快递" | @errands | — |
+| "邮件", "文档", "PPT" | @computer | — |
+| "打电话", "联系", "预约" | @phone | — |
+| "家里", "家务", "整理房间" | @home | — |
+| "hkms", "HKMS" | @coding | proj_hkms |
+| "网站", "web", "homepage" | @coding | proj_website |
 
-**Implementation:**
+**Default values when no strong signal:**
+- Priority: `medium`
+- Context: `无` (or skip)
+- Project: `无` (or skip)
+- Due date: `无`
+- Tags: `无`
+
+---
+
+#### Option 1: Confirm All
+
+If the user accepts all defaults, apply everything in a single command:
 
 ```bash
-# Set context for a task
-bash scripts/organize-context.sh \
-  --task-id "1711077000123456789" \
-  --context "@coding"
-
-# Remove context
-bash scripts/organize-context.sh \
-  --task-id "1711077000123456789" \
-  --remove
+bash scripts/clarify-task.sh \
+  --id "1711077000123456789" \
+  --status "active" \
+  --context "@coding" \
+  --project "proj_website" \
+  --priority "medium"
 ```
 
-### Step 6: Project Association (Organize)
-
-Ask the user to associate the task with a project:
-
-```
-📁 关联到项目：
-
-1. 📂 proj_hkms — HKMS 项目
-2. 📂 proj_gtd — GTD 工具开发
-3. 📂 proj_website — 网站重构
-4. ➕ 创建新项目
-5. ⏭️ 暂不关联
-
-直接输入数字 (1-5) 即可 👆
-```
-
-**Smart project suggestions** based on task content:
-
-| Task Contains | Suggested Project |
-|--------------|-------------------|
-| "hkms", "HKMS" | proj_hkms |
-| "gtd", "GTD", "技能" | proj_gtd |
-| "网站", "web", "homepage" | proj_website |
-
-**Implementation:**
-
-```bash
-# Associate with existing project
-bash scripts/organize-project.sh \
-  --task-id "1711077000123456789" \
-  --project-id "proj_hkms"
-
-# Create new project and associate
-bash scripts/organize-project.sh \
-  --task-id "1711077000123456789" \
-  --create-project "新项目名称"
-
-# Remove project association
-bash scripts/organize-project.sh \
-  --task-id "1711077000123456789" \
-  --remove
-```
-
-### Step 7: Priority Setting (Organize)
-
-Ask the user to set a priority for the task:
-
-```
-⭐ 设置优先级：
-
-1. 🔥 高 — 重要且紧急
-2. 📋 中 — 一般任务（默认）
-3. ⬇️ 低 — 有空再做
-4. ⏭️ 跳过
-
-直接输入数字 (1-4) 即可 👆
-```
-
-**Default priority: medium**
-
-**Implementation:**
-
-```bash
-# Set priority
-bash scripts/organize-priority.sh \
-  --task-id "1711077000123456789" \
-  --priority "high"
-
-# Options: high, medium, low
-```
-
-### Step 8: Due Date (Organize)
-
-Ask the user to set a due date (optional):
-
-```
-📅 设置截止日期（可选）：
-
-1. 📆 今天
-2. 📆 明天
-3. 📆 本周五
-4. 📆 下周
-5. 📆 自定义日期
-6. ⏭️ 无截止日期
-
-直接输入数字 (1-6) 即可 👆
-```
-
-**Implementation:**
-
-```bash
-# Set due date
-bash scripts/organize-due-date.sh \
-  --task-id "1711077000123456789" \
-  --date "2024-03-30"
-
-# Use relative dates
-bash scripts/organize-due-date.sh \
-  --task-id "1711077000123456789" \
-  --relative "tomorrow"
-
-# Remove due date
-bash scripts/organize-due-date.sh \
-  --task-id "1711077000123456789" \
-  --remove
-```
-
-### Step 9: Tags (Organize)
-
-Ask the user to add tags (optional):
-
-```
-🏷️ 添加标签（可选，可多选）：
-
-1. 重要客户
-2. 紧急
-3. 需要研究
-4. 自定义标签
-5. 跳过
-
-直接输入数字 (1-5) 即可 👆
-```
-
-**Implementation:**
-
-```bash
-# Add tags
-bash scripts/organize-tags.sh \
-  --task-id "1711077000123456789" \
-  --add "重要客户,紧急"
-
-# Remove tags
-bash scripts/organize-tags.sh \
-  --task-id "1711077000123456789" \
-  --remove "紧急"
-```
-
-### Step 10: Confirmation
-
-Show the organized task summary:
+Then show the confirmation summary:
 
 ```
 ✅ 任务已整理完成！
@@ -408,12 +285,126 @@ Show the organized task summary:
 📋 任务: 更新网站首页内容
 📍 情境: @coding
 📁 项目: proj_website
-⭐ 优先级: 🔥 高
-📅 截止: 2024-03-30
-🏷️ 标签: 重要客户, 紧急
+⭐ 优先级: 📋 中
+📅 截止: 无
+🏷️ 标签: 无
 📊 状态: active
 
 继续处理下一个任务吗？
+```
+
+---
+
+#### Option 2: Modify Specific Fields
+
+If the user wants to adjust fields, ask which ones to modify:
+
+```
+要修改哪些字段？（输入数字，可多选，用逗号分隔）
+
+1. 📍 情境 — 当前: @coding
+2. 📁 项目 — 当前: proj_website
+3. ⭐ 优先级 — 当前: 中
+4. 📅 截止日期 — 当前: 无
+5. 🏷️ 标签 — 当前: 无
+
+输入数字（如 1,3）或直接输入字段名称 👆
+```
+
+Then present the specific options for each selected field. The user can either pick a numbered option **or directly type the desired value**. After all modifications are collected, apply everything in a single `clarify-task.sh` call.
+
+**Field-specific option references:**
+
+**Context options:**
+```
+📍 选择情境（输入数字，或直接输入如 @home）：
+1. @office — 办公室/工作时
+2. @home — 在家
+3. @coding — 编码/开发
+4. @weekend — 周末/休闲
+5. @phone — 电话/通讯
+6. @computer — 电脑工作
+7. @errands — 外出/ errands
+8. ⏭️ 不分配情境
+```
+
+**Project options:**
+```
+📁 关联到项目（输入数字，或直接输入项目ID如 proj_x）：
+1. 📂 proj_hkms — HKMS 项目
+2. 📂 proj_gtd — GTD 工具开发
+3. 📂 proj_website — 网站重构
+4. ➕ 创建新项目（直接输入新项目名称）
+5. ⏭️ 暂不关联
+```
+
+**Priority options:**
+```
+⭐ 设置优先级（输入数字，或直接输入 high / medium / low）：
+1. 🔥 高 — 重要且紧急
+2. 📋 中 — 一般任务
+3. ⬇️ 低 — 有空再做
+```
+
+**Due date options:**
+```
+📅 设置截止日期（输入数字，或直接输入日期如 2024-03-30 或"明天"）：
+1. 📆 今天
+2. 📆 明天
+3. 📆 本周五
+4. 📆 下周
+5. 📆 自定义日期
+6. ⏭️ 无截止日期
+```
+
+**Tags options:**
+```
+🏷️ 添加标签（输入数字，或直接输入标签如 "客户,调研"）：
+1. 重要客户
+2. 紧急
+3. 需要研究
+4. 自定义标签
+5. ⏭️ 跳过
+```
+
+---
+
+#### Option 3: Skip Organization
+
+If the user skips, the task remains `active` without context, project, or other organize fields. Continue to the next task or end the session.
+
+### Implementation Reference
+
+```bash
+# One-shot update with all organize fields
+bash scripts/clarify-task.sh \
+  --id "1711077000123456789" \
+  --status "active" \
+  --context "@coding" \
+  --project "proj_website" \
+  --priority "high" \
+  --due-date "2024-03-30T15:00:00"
+
+# Individual scripts (for batch or specific updates)
+bash scripts/organize-context.sh \
+  --task-id "1711077000123456789" \
+  --context "@coding"
+
+bash scripts/organize-project.sh \
+  --task-id "1711077000123456789" \
+  --project-id "proj_hkms"
+
+bash scripts/organize-priority.sh \
+  --task-id "1711077000123456789" \
+  --priority "high"
+
+bash scripts/organize-due-date.sh \
+  --task-id "1711077000123456789" \
+  --date "2024-03-30"
+
+bash scripts/organize-tags.sh \
+  --task-id "1711077000123456789" \
+  --add "重要客户,紧急"
 ```
 
 ---
@@ -1077,26 +1068,22 @@ AI: 🤔 这个任务：
 
 用户: 1
 
-AI: 📍 为这个任务分配情境：
-    1. @office
-    2. @home
-    3. @errands
-    ...
+AI: 📋 任务: 买牛奶
 
-用户: 3
+    Evelyn 建议如下组织方式：
 
-AI: 📁 关联到项目：
-    1. 暂不关联
-    ...
+    📍 情境: @errands    （基于"买"相关内容智能推荐）
+    📁 项目: 无
+    ⭐ 优先级: 📋 中      （默认）
+    📅 截止: 无
+    🏷️ 标签: 无
+
+    请选择：
+    1. ✅ 全部确认，按建议保存
+    2. ✏️ 修改部分字段
+    3. ⏭️ 跳过组织，保持现状
 
 用户: 1
-
-AI: ⭐ 设置优先级：
-    1. 🔥 高
-    2. 📋 中
-    3. ⬇️ 低
-
-用户: 2
 
 AI: ✅ 任务已整理完成！
 
@@ -1164,10 +1151,20 @@ AI: ✅ 项目已创建！
       3. 调整分析和结论 (active)
       4. 发送给经理审阅 (active)
 
-AI: 📍 为项目任务分配情境：
-    1. @office
-    2. @computer
-    ...
+AI: 📋 为项目任务统一组织：
+
+    Evelyn 建议如下组织方式：
+
+    📍 情境: @office      （报告相关，推荐办公室场景）
+    📁 项目: 修改Q3销售报告
+    ⭐ 优先级: 📋 中       （默认）
+    📅 截止: 无
+    🏷️ 标签: 无
+
+    请选择：
+    1. ✅ 全部确认，按建议保存
+    2. ✏️ 修改部分字段
+    3. ⏭️ 跳过组织，保持现状
 
 用户: 1
 
@@ -1278,9 +1275,9 @@ AI: 📍 @coding 任务列表：
 1. **🚨 NEVER write to data files directly — ONLY use provided scripts**
    - Forbidden: `echo`, `cat`, `jq`, `>>`, shell redirection
    - Required: Always invoke `bash scripts/clarify-task.sh ...`
-2. **Ask ONE question at a time** — Don't overwhelm the user
+2. **During Clarify: Ask ONE question at a time** — For classification and decision points, keep it simple
 
-3. **Provide smart defaults** — Pre-select likely options based on task content
+3. **During Organize: Provide ALL smart defaults at once** — Pre-fill context, project, priority, due date, and tags based on task content, then let the user confirm or modify in one step
 
 4. **Use numbered options** — ALWAYS present choices as 1, 2, 3...
 
@@ -1296,19 +1293,21 @@ AI: 📍 @coding 任务列表：
 
 **DO:**
 
-- ✅ Ask one question at a time
+- ✅ During Clarify: Ask one question at a time
+- ✅ During Organize: Provide all smart defaults at once for user confirmation
 - ✅ Provide 3-4 specific, actionable options
 - ✅ Include a catch-all "other" or "skip" option
 - ✅ Use clear, descriptive language
 - ✅ Show progress for batch operations
 - ✅ Allow exit at any time with progress saved
 - ✅ Apply 2-minute rule when appropriate
-- ✅ Suggest smart context/project based on task content
+- ✅ Suggest smart context/project/priority/due date based on task content
 - ✅ Organize tasks immediately after clarifying
 
 **DON'T:**
 
-- ❌ Ask multiple questions at once
+- ❌ During Organize: Ask fields one by one (too tedious)
+- ❌ Ask multiple clarification questions at once
 - ❌ Assume the user wants to delete something
 - ❌ Force decomposition — let user choose
 - ❌ Over-automate — GTD is the user's system

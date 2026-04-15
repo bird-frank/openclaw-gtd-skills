@@ -223,10 +223,11 @@
       "name": "clarify-organize-complete-flow",
       "category": "integration",
       "prompt": "澄清并整理任务：写一份关于Python的技术文档",
-      "expected_output": "完成完整的澄清+组织流程：分类、分解、情境、项目、优先级",
+      "expected_output": "完成完整的澄清+组织流程：分类、分解后，AI一次性提供情境/项目/优先级/截止日期的智能默认值，供用户一键确认或修改",
       "expectations": [
         "Full clarify workflow is followed",
-        "Full organize workflow follows clarify",
+        "Organize phase presents all smart defaults at once for one-shot confirmation",
+        "User can confirm all fields with a single choice or modify specific fields",
         "Task has all fields populated: context, project, priority, due date (optional)"
       ]
     },
