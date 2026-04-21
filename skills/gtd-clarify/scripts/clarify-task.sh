@@ -120,7 +120,7 @@ fi
 # Handle delete
 if [ "$DELETE_TASK" = true ]; then
   TEMP_FILE=$(mktemp)
-  jq "select(.id != \"$TASK_ID\")" "$TASKS_FILE" > "$TEMP_FILE"
+  jq -c "select(.id != \"$TASK_ID\")" "$TASKS_FILE" > "$TEMP_FILE"
   mv "$TEMP_FILE" "$TASKS_FILE"
   echo "{\"success\": true, \"action\": \"deleted\", \"task_id\": \"$TASK_ID\"}"
   exit 0
@@ -151,7 +151,7 @@ if [ "$TO_REFERENCE" = true ]; then
   
   # Remove from tasks
   TEMP_FILE=$(mktemp)
-  jq "select(.id != \"$TASK_ID\")" "$TASKS_FILE" > "$TEMP_FILE"
+  jq -c "select(.id != \"$TASK_ID\")" "$TASKS_FILE" > "$TEMP_FILE"
   mv "$TEMP_FILE" "$TASKS_FILE"
   
   echo "{\"success\": true, \"action\": \"moved_to_reference\", \"task_id\": \"$TASK_ID\"}"

@@ -66,7 +66,7 @@ fi
 
 # Delete the project
 TEMP_FILE=$(mktemp)
-jq -s "map(select(.id != \"$PROJECT_ID\")) | .[]" "$PROJECTS_FILE" > "$TEMP_FILE" && mv "$TEMP_FILE" "$PROJECTS_FILE"
+jq -sc "map(select(.id != \"$PROJECT_ID\")) | .[]" "$PROJECTS_FILE" > "$TEMP_FILE" && mv "$TEMP_FILE" "$PROJECTS_FILE"
 
 # Output result
 echo "{

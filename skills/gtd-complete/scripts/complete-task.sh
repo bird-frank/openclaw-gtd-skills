@@ -59,7 +59,7 @@ fi
 COMPLETED_AT=$(_gtd_now)
 
 TEMP_FILE=$(mktemp)
-jq --arg id "$TASK_ID" \
+jq -c --arg id "$TASK_ID" \
    --argjson completed_at "$COMPLETED_AT" \
    --arg note "$NOTE" \
    '
@@ -82,7 +82,7 @@ if [ "$ARCHIVE" = true ]; then
   ' "$TASKS_FILE" >> "$COMPLETED_FILE"
   
   TEMP_FILE=$(mktemp)
-  jq "select(.id != \"$TASK_ID\")" "$TASKS_FILE" > "$TEMP_FILE" && mv "$TEMP_FILE" "$TASKS_FILE"
+  jq -c "select(.id != \"$TASK_ID\")" "$TASKS_FILE" > "$TEMP_FILE" && mv "$TEMP_FILE" "$TASKS_FILE"
 fi
 
 UPDATED_TASK=$(jq -c "select(.id == \"$TASK_ID\")" "$TASKS_FILE" 2>/dev/null || echo "null")

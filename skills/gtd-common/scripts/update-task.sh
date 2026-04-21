@@ -164,7 +164,7 @@ UPDATE_FILTER="$UPDATE_FILTER | .updated_at = $UPDATED_AT"
 
 # Apply update (convert JSONL to array, update, then flatten back)
 TEMP_FILE=$(mktemp)
-jq -s --arg id "$TASK_ID" "
+jq -sc --arg id "$TASK_ID" "
   map(if .id == \$id then
     $UPDATE_FILTER
   else

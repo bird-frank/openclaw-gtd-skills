@@ -113,7 +113,7 @@ fi
 
 # Apply update (convert JSONL to array, update, then flatten back)
 TEMP_FILE=$(mktemp)
-jq -s --arg id "$PROJECT_ID" "
+jq -sc --arg id "$PROJECT_ID" "
   map(if .id == \$id then
     $UPDATE_FILTER
   else

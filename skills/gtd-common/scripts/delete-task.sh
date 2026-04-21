@@ -66,7 +66,7 @@ fi
 
 # Delete the task (convert JSONL to array, filter, then flatten back)
 TEMP_FILE=$(mktemp)
-jq -s "map(select(.id != \"$TASK_ID\")) | .[]" "$TASKS_FILE" > "$TEMP_FILE" && mv "$TEMP_FILE" "$TASKS_FILE"
+jq -sc "map(select(.id != \"$TASK_ID\")) | .[]" "$TASKS_FILE" > "$TEMP_FILE" && mv "$TEMP_FILE" "$TASKS_FILE"
 
 # Output result
 echo "{
