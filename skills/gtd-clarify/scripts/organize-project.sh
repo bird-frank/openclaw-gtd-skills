@@ -132,7 +132,7 @@ if [ "$REMOVE" = true ]; then
   TEMP_FILE=$(mktemp)
   UPDATED_AT=$(_gtd_now)
   
-  jq --arg id "$TASK_ID" --argjson updated_at "$UPDATED_AT" '
+  jq -c --arg id "$TASK_ID" --argjson updated_at "$UPDATED_AT" '
     if .id == $id then
       .project_id = null | .updated_at = $updated_at
     else
@@ -171,7 +171,7 @@ fi
 TEMP_FILE=$(mktemp)
 UPDATED_AT=$(_gtd_now)
 
-jq --arg id "$TASK_ID" --arg project_id "$PROJECT_ID" --argjson updated_at "$UPDATED_AT" '
+jq -c --arg id "$TASK_ID" --arg project_id "$PROJECT_ID" --argjson updated_at "$UPDATED_AT" '
   if .id == $id then
     .project_id = $project_id | .updated_at = $updated_at
   else

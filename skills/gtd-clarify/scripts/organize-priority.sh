@@ -81,7 +81,7 @@ fi
 TEMP_FILE=$(mktemp)
 UPDATED_AT=$(_gtd_now)
 
-jq --arg id "$TASK_ID" --arg priority "$PRIORITY" --argjson updated_at "$UPDATED_AT" '
+jq -c --arg id "$TASK_ID" --arg priority "$PRIORITY" --argjson updated_at "$UPDATED_AT" '
   if .id == $id then
     .priority = $priority | .updated_at = $updated_at
   else

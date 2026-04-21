@@ -112,7 +112,7 @@ UPDATE_FILTER="$UPDATE_FILTER | .content = \"$UPDATED_CONTENT\""
 
 # Update the task
 TEMP_FILE=$(mktemp)
-jq --arg id "$TASK_ID" "
+jq -c --arg id "$TASK_ID" "
   if .id == \$id then
     $UPDATE_FILTER
   else

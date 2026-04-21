@@ -101,7 +101,7 @@ fi
 
 JQ_FILTER="$JQ_FILTER | .updated_at = $UPDATED_AT"
 
-jq --arg id "$TASK_ID" "
+jq -c --arg id "$TASK_ID" "
   if .id == \$id then
     $JQ_FILTER
   else

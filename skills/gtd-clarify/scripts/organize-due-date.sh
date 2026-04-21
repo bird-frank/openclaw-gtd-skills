@@ -159,7 +159,7 @@ TEMP_FILE=$(mktemp)
 UPDATED_AT=$(_gtd_now)
 
 if [ "$DUE_DATE" = "null" ]; then
-  jq --arg id "$TASK_ID" --argjson updated_at "$UPDATED_AT" '
+  jq -c --arg id "$TASK_ID" --argjson updated_at "$UPDATED_AT" '
     if .id == $id then
       .due_date = null | .updated_at = $updated_at
     else
@@ -167,7 +167,7 @@ if [ "$DUE_DATE" = "null" ]; then
     end
   ' "$TASKS_FILE" > "$TEMP_FILE"
 else
-  jq --arg id "$TASK_ID" --arg due_date "$DUE_DATE" --argjson updated_at "$UPDATED_AT" '
+  jq -c --arg id "$TASK_ID" --arg due_date "$DUE_DATE" --argjson updated_at "$UPDATED_AT" '
     if .id == $id then
       .due_date = $due_date | .updated_at = $updated_at
     else

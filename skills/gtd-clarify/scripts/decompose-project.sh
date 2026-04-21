@@ -193,10 +193,10 @@ COMPLETION_NOTE="Decomposed into project '$PROJECT_NAME' with ${#STEP_ARRAY[@]} 
 
 # Update original task to completed (convert JSONL to array, update, then flatten back)
 TEMP_FILE=$(mktemp)
-jq -s --arg id "$TASK_ID" --arg note "$COMPLETION_NOTE" --argjson now "$NOW" '
+jq -sc --arg id "$TASK_ID" --arg note "$COMPLETION_NOTE" --argjson now "$NOW" '
   map(if .id == $id then
-    .status = "completed" | 
-    .completed_at = $now | 
+    .status = "completed" |
+    .completed_at = $now |
     .completion_note = $note |
     .updated_at = $now
   else

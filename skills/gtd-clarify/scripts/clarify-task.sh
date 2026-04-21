@@ -215,7 +215,7 @@ UPDATE_FILTER="$UPDATE_FILTER | .updated_at = $UPDATED_AT"
 
 # Apply update
 TEMP_FILE=$(mktemp)
-jq --arg id "$TASK_ID" "
+jq -c --arg id "$TASK_ID" "
   if .id == \$id then
     $UPDATE_FILTER
   else

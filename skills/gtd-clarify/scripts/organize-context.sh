@@ -85,7 +85,7 @@ UPDATED_AT=$(_gtd_now)
 
 if [ "$REMOVE" = true ]; then
   # Remove context
-  jq --arg id "$TASK_ID" --argjson updated_at "$UPDATED_AT" '
+  jq -c --arg id "$TASK_ID" --argjson updated_at "$UPDATED_AT" '
     if .id == $id then
       .context = null | .updated_at = $updated_at
     else
@@ -95,7 +95,7 @@ if [ "$REMOVE" = true ]; then
   ACTION="removed"
 else
   # Set context
-  jq --arg id "$TASK_ID" --arg context "$CONTEXT" --argjson updated_at "$UPDATED_AT" '
+  jq -c --arg id "$TASK_ID" --arg context "$CONTEXT" --argjson updated_at "$UPDATED_AT" '
     if .id == $id then
       .context = $context | .updated_at = $updated_at
     else

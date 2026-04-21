@@ -60,7 +60,7 @@ for TASK_ID in "${ID_ARRAY[@]}"; do
   fi
   
   TEMP_FILE=$(mktemp)
-  jq --arg id "$TASK_ID" \
+  jq -c --arg id "$TASK_ID" \
      --argjson completed_at "$COMPLETED_AT" \
      '
     if .id == $id then
@@ -81,7 +81,7 @@ for TASK_ID in "${ID_ARRAY[@]}"; do
     ' "$TASKS_FILE" >> "$COMPLETED_FILE"
     
     TEMP_FILE=$(mktemp)
-    jq "select(.id != \"$TASK_ID\")" "$TASKS_FILE" > "$TEMP_FILE" && mv "$TEMP_FILE" "$TASKS_FILE"
+    jq -c "select(.id != \"$TASK_ID\")" "$TASKS_FILE" > "$TEMP_FILE" && mv "$TEMP_FILE" "$TASKS_FILE"
   fi
   
   COMPLETED_COUNT=$((COMPLETED_COUNT + 1))
