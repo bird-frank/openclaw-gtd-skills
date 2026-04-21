@@ -32,13 +32,18 @@ TASK2=$(create_test_task "验证任务2")
 if [ -f "$GTD_DATA_DIR/tasks.jsonl" ]; then
     LINE_NUM=0
     VALID_LINES=0
+    COMPACT_LINES=0
     while IFS= read -r line; do
         LINE_NUM=$((LINE_NUM + 1))
         if echo "$line" | jq empty 2>/dev/null; then
             VALID_LINES=$((VALID_LINES + 1))
         fi
+        if [ -n "$line" ] && [ "$(echo "$line" | jq -c .)" = "$line" ]; then
+            COMPACT_LINES=$((COMPACT_LINES + 1))
+        fi
     done < "$GTD_DATA_DIR/tasks.jsonl"
     assert_equals "$LINE_NUM" "$VALID_LINES" "JSONL所有行应是有效JSON"
+    assert_equals "$LINE_NUM" "$COMPACT_LINES" "JSONL所有行应是紧凑单行JSON"
 fi
 
 echo "Test 3: Task ID is valid timestamp"
