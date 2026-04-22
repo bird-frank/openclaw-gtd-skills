@@ -68,10 +68,132 @@ Present 4 options for the user to classify the item:
 
 | Selection      | Result             | Action                                  |
 | -------------- | ------------------ | --------------------------------------- |
-| 1 (Actionable) | Continue to Step 2 | Proceed to actionability check          |
+| 1 (Actionable) | Continue to Step 1b | Proceed to duplicate check              |
 | 2 (Trash)      | Delete task        | Call `clarify-task.sh --delete`         |
 | 3 (Reference)  | Move to reference  | Call `clarify-task.sh --to-reference`   |
 | 4 (Someday)    | Move to someday    | Call `clarify-task.sh --status someday` |
+
+### Step 1b: "是否有重复或相似任务?" (Clarify - Duplicate Detection)
+
+After confirming the task is actionable, check for similar existing tasks before proceeding:
+
+**Detection approach:**
+
+1. Extract key terms from the task content
+2. Search existing active/waiting tasks for similarity
+3. Present findings to user
+
+```
+🔍 正在检查是否有重复或相似任务...
+
+📋 当前任务: "准备季度报告"
+
+发现以下相似任务：
+
+1. [id1] 准备季度报告会议 (@office, proj_report, 🔥高)
+   状态: waiting | 截止: 2024-03-28
+
+2. [id2] Q3销售报告撰写 (@coding, proj_sales, 📋中)
+   状态: active | 无截止日期
+
+请选择：
+1. ✅ 继续作为新任务
+2. 🔄 合并到相似任务 (选择一个)
+3. 🗑️ 这确实是重复，删除当前任务
+4. 👀 查看详情后决定
+```
+
+**If user selects option 2 (Merge):**
+
+```
+选择要合并到的任务（输入数字）：
+1. [id1] 准备季度报告会议
+2. [id2] Q3销售报告撰写
+3. ⬅️ 返回
+
+直接输入数字 (1-3) 即可 👆
+```
+
+After merging, update the target task or create a link between tasks:
+
+```bash
+# Merge tasks - update target task or link them
+bash scripts/clarify-task.sh \
+  --id "1711077000123456789" \
+  --merge-to "existing_task_id" \
+  --note "从重复任务合并"
+
+# Or if keeping both but linking
+bash scripts/clarify-task.sh \
+  --id "1711077000123456789" \
+  --linked-tasks "existing_task_id"
+```
+
+**If user selects option 4 (View details):**
+
+Show detailed info about similar tasks, then ask again:
+
+```
+📋 相似任务详情:
+
+[id1] 准备季度报告会议
+━━━━━━━━━━━━━━━━━━━━━━
+📝 内容: 准备Q3季度总结会议材料
+📍 情境: @office
+📁 项目: proj_report
+⭐ 优先级: high
+📅 截止: 2024-03-28
+📊 状态: waiting
+🏷️ 标签: 会议,季度总结
+
+与当前任务 "准备季度报告" 的关系:
+- 都涉及"季度报告"
+- 但一个是"会议材料"，一个是"报告撰写"
+
+请选择：
+1. ✅ 继续作为新任务（它们其实是不同的）
+2. 🔄 合并到 [id1]
+```
+
+**If no duplicates found:**
+
+```
+🔍 未发现重复或相似任务。
+
+继续处理这个任务吗？
+1. ✅ 是的，继续
+2. ⏭️ 跳过，稍后处理
+```
+
+**Implementation reference:**
+
+```bash
+# Find similar tasks (fuzzy matching on content)
+bash scripts/find-similar-tasks.sh \
+  --content "准备季度报告" \
+  --status "active,waiting" \
+  --threshold 0.6
+
+# Output format:
+# [
+#   {"id": "id1", "content": "...", "similarity": 0.85, "status": "waiting", ...},
+#   {"id": "id2", "content": "...", "similarity": 0.72, "status": "active", ...}
+# ]
+```
+
+**Similarity detection heuristics:**
+
+| Match Type      | Similarity Score | Example                          |
+| --------------- | ---------------- | -------------------------------- |
+| Exact match     | 1.0              | "准备报告" vs "准备报告"         |
+| High similarity | 0.8-0.99         | "准备季度报告" vs "准备Q3报告"   |
+| Medium相似度   | 0.5-0.79         | "准备报告" vs "写报告草稿"       |
+| Low相似度      | 0.3-0.49         | "准备报告" vs "整理文档"         |
+
+Key terms to search:
+- Nouns: "报告", "会议", "邮件", "项目"
+- Verbs: "准备", "撰写", "发送", "完成"
+- Combinations often indicate duplicates
 
 ### Step 2: "Is it actionable?" (Clarify)
 

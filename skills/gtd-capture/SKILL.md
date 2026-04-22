@@ -1,27 +1,17 @@
 ---
 name: gtd-capture
 description: |
-  **ALWAYS USE THIS SKILL when the user wants to capture ANYTHING into their GTD inbox.**
-  
-  **Capture scope includes (but is not limited to):**
-  - Tasks and to-dos ("Buy milk", "Call John")
-  - Ideas and thoughts ("Idea for a blog post about Python")
-  - Commitments and promises ("I promised Sarah I'd review her proposal")
-  - Concerns and worries ("Worried about the upcoming deadline")
-  - Reference material ("Read this interesting article")
-  - Projects (multi-step outcomes) ("Planning the team offsite")
-  - Any "stuff" that has your attention
-  
-  **In GTD, "capture" means getting everything out of your head and into a trusted system.**
-  Don't filter during capture — dump everything in the inbox first, clarify later.
+  **GTD 任务捕获技能** - 用于将任何内容捕获到 GTD 收件箱。
 
-  **⚠️ CRITICAL RULE: NEVER directly write to data files.**
-  You MUST ONLY use `scripts/append.sh` to append task records to `tasks.jsonl`.
-  Direct file access (e.g., `echo`, `cat`, `jq`, `>>`, shell redirection) is STRICTLY FORBIDDEN.
-  This ensures data integrity, proper validation, and maintains the single-writer principle.
-compatibility: |
-  Requires: bash, jq, date command.
-  Data stored in: $GTD_DATA_DIR (default: ~/.openclaw/workspace/.gtd)
+  **使用场景**：
+  - 用户想要添加任务、待办事项
+  - 用户表达想法、点子
+  - 用户做出承诺或需要提醒的事项
+  - 用户提到担忧或关心的问题
+  - 用户提及参考资料或需要后续阅读的内容
+  - 用户提到任何需要跟踪的事项
+
+  **核心原则**：获取信任 (Capture) 是 GTD 的第一个阶段，目标是尽快将所有事项从大脑中转移到信任系统中。不要在捕获时过滤或处理，先放入收件箱，后续再整理。
 ---
 
 # Task Capture Process
@@ -549,77 +539,7 @@ Is this part of a project? If so, let me know the project name and I can help or
 
 # Error Handling
 
-## Common Error Scenarios
-
-### Storage Errors
-
-| Error Scenario    | Detection                   | Response                                                                                                         |
-| ----------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `append.sh` fails | Exit code != 0              | "I couldn't save this right now, but here's what I captured: [show data]. Please try again or check disk space." |
-| Permission denied | Error contains "Permission" | "I don't have permission to write to $GTD_DATA_DIR. Please check permissions or change GTD_DATA_DIR."            |
-| Disk full         | Error contains "No space"   | "The disk appears to be full. Please free up space and I'll retry. Here's your task: [show data]"                |
-| Invalid JSON      | `jq` validation fails       | "There was an issue formatting the data. Let me fix that and try again."                                         |
-
-### Time Parsing Errors
-
-| Ambiguous Input          | Clarification Question                              |
-| ------------------------ | --------------------------------------------------- |
-| "3点" (no AM/PM)         | "上午3点还是下午3点？" / "3 AM or 3 PM?"            |
-| "下周" (no specific day) | "下周几呢？周一、周三还是其他？"                    |
-| "月底"                   | "本月最后一天吗？" / "Last day of this month?"      |
-| "过两天"                 | "是指后天吗？" / "You mean the day after tomorrow?" |
-
-### Script Errors
-
-| Missing Component            | Fallback Action                                                          |
-| ---------------------------- | ------------------------------------------------------------------------ |
-| `scripts/` directory missing | Inform user and ask them to reinstall skill                              |
-| `jq` not installed           | Store raw text temporarily: "jq not found, storing simplified format"    |
-| `date` command incompatible  | Use Python fallback: `python3 -c "import time; print(int(time.time()))"` |
-
-### Recovery Strategies
-
-**Retry Logic:**
-
-```bash
-# If append.sh fails, retry up to 3 times
-for i in 1 2 3; do
-    if bash scripts/append.sh "$record"; then
-        echo "✅ Task captured successfully"
-        break
-    else
-        echo "⚠️ Attempt $i failed, retrying..."
-        sleep 1
-    fi
-done
-```
-
-**Data Preservation on Failure:**
-If all retries fail, preserve data in conversation context:
-
-````
-I couldn't save to your tasks file right now, but here's your task data:
-
-```json
-{"content":"给客户发提案","due_date":"2024-03-23T15:00:00","priority":"high"}
-````
-
-Please try again later, or I can remind you to manually add this.
-
-````
-
-### Validation Before Storage
-
-Always validate JSON before calling append.sh:
-```bash
-# Validate JSON structure using gtd-common
-if bash ../gtd-common/scripts/validate.sh task "$record"; then
-    bash scripts/append.sh "$record"
-else
-    echo "Error: Invalid task structure"
-    exit 1
-fi
-````
+See [ERROR_HANDLING.md](./ERROR_HANDLING.md) for detailed error handling guidelines.
 
 # Examples
 
